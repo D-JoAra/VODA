@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
 
   <title>VODA | 오늘을 분석하고, 내일을 설계하다</title>
 
-  <link rel="stylesheet" href="style.css?v=20261010-quiz">
+  <link rel="stylesheet" href="style.css">
   <script src="api.js" defer></script>
-  <script src="script.js?v=20261010-quiz" defer></script>
+  <script src="script.js" defer></script>
 </head>
 
 <body class="home-page">
@@ -45,7 +46,10 @@
 
         <div class="home-mascot">
           <img
-            src="images/home-peek.png"
+            src="images/home-peek.webp"
+            width="1536"
+            height="1024"
+            fetchpriority="high"
             alt="페이지 아래에서 살짝 올라오는 VODA 캐릭터"
           >
           <button type="button" id="secret-quiz-trigger" aria-label="VODA 캐릭터" title="톡, 톡…" tabindex="0"></button>

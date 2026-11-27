@@ -36,3 +36,4 @@ progress::-webkit-progress-value { background: #119c94; border-radius: 8px; }
 .secondary { display: block; margin-top: 24px; font-size: 14px; }
 footer { text-align: center; color: #647986; padding: 20px 24px 40px; font-size: 12px; }
 @media(max-width:600px) { header { padding: 20px; } header img { width: 110px; } main { padding: 0 16px; margin-top: 16px; } .card { padding: 26px 22px; border-radius: 18px; } #choices { grid-template-columns: 1fr; } .primary { width: 100%; } }
+.review-item p { white-space: pre-line; }

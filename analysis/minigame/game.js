@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), canvas = $('game'), ctx = canvas.getContext('2d');
-  const atlas = new Image(); atlas.src = 'portraits.png';
+  const atlas = new Image(); atlas.src = 'portraits.webp';
   const names = LiberationGame.names, radii = LiberationGame.radii;
   let paused = false, tabVisible = true, loaded = false, lastFrame = 0, accumulator = 0;
   function flag(c, x, y, r) {
@@ -27,16 +27,19 @@
     c.restore();c.strokeStyle=level===6?'#d5ae48':'#aa9765';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
   }
   function overlay(title, text, button, symbol='✦') {
-    $('overlay').hidden=false;$('heading').textContent=title;$('message').textContent=text;$('start').textContent=button;$('symbol').textContent=symbol;
+    const wasHidden=$('overlay').hidden;
+    $('overlay').hidden=false;if(wasHidden)$('start').focus();$('heading').textContent=title;$('message').textContent=text;$('start').textContent=button;$('symbol').textContent=symbol;
   }
+  // aria-live region: write only on change so screen readers are not flooded on every merge.
+  function setStatus(text){if($('status').textContent!==text)$('status').textContent=text;}
   function update(g) {
     $('score').textContent=g.score;$('next-name').textContent=names[g.next];
     $('pause').disabled=g.status!=='playing';
     $('drop').disabled=g.status!=='playing'||paused||!tabVisible||!loaded;
     $('aim').min=14+radii[g.current];$('aim').max=406-radii[g.current];$('aim').value=g.aim;
-    if(g.status==='won') {overlay('광복','태극기를 완성했습니다! 함께 이어온 만남의 결실입니다.','다시 도전','🇰🇷');$('status').textContent=`광복! 최종 점수 ${g.score}점`;}
-    else if(g.status==='lost') {overlay('잠시 쉬어가요',`공이 점선을 넘었습니다. 최종 점수 ${g.score}점`,'다시 도전');$('status').textContent='게임 종료';}
-    else if(g.status==='playing') $('status').textContent=`지금 놓을 공: ${names[g.current]}`;
+    if(g.status==='won') {overlay('광복','태극기를 완성했습니다! 함께 이어온 만남의 결실입니다.','다시 도전','🇰🇷');setStatus(`광복! 최종 점수 ${g.score}점`);}
+    else if(g.status==='lost') {overlay('잠시 쉬어가요',`공이 점선을 넘었습니다. 최종 점수 ${g.score}점`,'다시 도전');setStatus('게임 종료');}
+    else if(g.status==='playing') setStatus(`지금 놓을 공: ${names[g.current]}`);
   }
   const game = new window.LiberationGame(update);
   function draw() {
@@ -56,12 +59,12 @@
       accumulator+=delta;
       while(accumulator>=1000/60) {game.step();accumulator-=1000/60;}
     } else accumulator=0;
-    draw();requestAnimationFrame(frame);
+    if(tabVisible&&!document.hidden)draw();requestAnimationFrame(frame);
   }
   function start() {
     if(!loaded)return;
     if(paused&&game.status==='playing'){paused=false;$('pause').textContent='일시정지';}
-    else {game.reset();paused=false;game.start();}
+    else {game.reset();paused=false;$('pause').textContent='일시정지';game.start();}
     $('overlay').hidden=true;$('restart-confirm').hidden=true;update(game);canvas.focus();
   }
   $('start').disabled=true;$('start').textContent='이미지 준비 중…';

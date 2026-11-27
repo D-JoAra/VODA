@@ -69,6 +69,7 @@
   let busy = false;
   let ready = false;
   let dirty = false;
+  let sessionExpired = false;
 
   /* ==================================================
      03. 저장소 읽기·쓰기
@@ -106,8 +107,10 @@
   function markDirty() {
     if (busy || !ready) return;
 
+    // Announce only the first change, so an unread error message is not overwritten per keystroke.
+    if (dirty) return;
     dirty = true;
-    setMessage("변경사항이 있습니다. 저장 버튼을 눌러주세요.");
+    if (!sessionExpired) setMessage("변경사항이 있습니다. 저장 버튼을 눌러주세요.");
   }
 
   function canLeaveEditor() {
@@ -468,16 +471,20 @@
     if (currentTab === "projects" && link) {
       let validLink = false;
 
-      try {
-        const url = new URL(link);
-        validLink = ["https:", "http:"].includes(url.protocol);
-      } catch {
-        validLink = false;
+      if (link.startsWith("/") && !link.startsWith("//")) {
+        validLink = true;  // same-site path such as /analysis/
+      } else {
+        try {
+          const url = new URL(link);
+          validLink = ["https:", "http:"].includes(url.protocol);
+        } catch {
+          validLink = false;
+        }
       }
 
       if (!validLink) {
         throw new Error(
-          "프로젝트 링크는 http 또는 https 주소로 입력해주세요."
+          "프로젝트 링크는 http(s) 주소 또는 /로 시작하는 사이트 내부 경로로 입력해주세요."
         );
       }
     }
@@ -486,7 +493,7 @@
     const existing = items.find(item => item.id === selectedId);
 
     const item = {
-      id: selectedId || crypto.randomUUID(),
+      id: selectedId,  // the server assigns ids to new items
       title,
       createdAt: existing?.createdAt ?? now.getTime(),
       updatedAt: existing?.updatedAt ?? now.getTime()
@@ -536,15 +543,33 @@
 
       // 저장 성공 후 별도 재조회 실패가 저장 실패로 표시되지 않게 합니다.
       items = sortItems(nextItems);
+      sessionExpired = false;
       editItem(item);
       setMessage("저장했습니다.");
     } catch (error) {
-      setMessage(
-        `저장하지 못했습니다. 입력 내용은 유지됩니다. ${errorText(error)}`,
-        true
-      );
+      if (error.status === 409 && await refreshSelected()) {
+        setMessage("다른 곳에서 먼저 수정된 글입니다. 입력 내용은 그대로 있습니다. 지금 다시 저장하면 그 수정을 덮어씁니다.", true);
+      } else {
+        setMessage(
+          `저장하지 못했습니다. 입력 내용은 유지됩니다. ${errorText(error)}`,
+          true
+        );
+      }
     } finally {
       setBusy(false);
+    }
+  }
+
+  // After a 409, take the server's updatedAt for the selected item but keep the form as typed.
+  // Returns false when the item no longer exists on the server.
+  async function refreshSelected() {
+    if (!selectedId) return false;
+    try {
+      const fresh = await VodaAPI.get(currentTab, selectedId);
+      items = sortItems([...items.filter(saved => saved.id !== fresh.id), fresh]);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -572,10 +597,14 @@
       resetEditor();
       setMessage("삭제했습니다.");
     } catch (error) {
-      setMessage(
-        `삭제하지 못했습니다: ${errorText(error)}`,
-        true
-      );
+      if (error.status === 409 && await refreshSelected()) {
+        setMessage("다른 곳에서 먼저 수정된 글입니다. 최신 상태를 확인한 뒤 다시 삭제해주세요.", true);
+      } else {
+        setMessage(
+          `삭제하지 못했습니다: ${errorText(error)}`,
+          true
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -669,8 +698,11 @@
     } catch (error) { setMessage(error.message, true); }
   });
   window.addEventListener('voda-session-expired', () => {
-    // Preserve unsaved editor data; ask the administrator to log in in a new tab.
-    if (!workspace.hidden) setMessage('로그인이 만료되었습니다. 새 탭에서 관리자 로그인을 한 후 다시 저장해주세요.', true);
+    // The session cookie is shared by all tabs: logging in from a new tab
+    // makes the next save from this tab succeed, and the unsaved form stays here.
+    if (workspace.hidden) return;
+    sessionExpired = true;
+    setMessage('로그인이 만료되었습니다. 이 탭은 닫지 말고, 새 탭에서 /admin 에 로그인한 뒤 여기서 다시 저장해주세요.', true);
   });
   updateTabDisplay();
   openWorkspace().catch(error => {

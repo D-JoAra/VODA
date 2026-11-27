@@ -2,20 +2,14 @@
   "use strict";
 
   /* ==================================================
-     01. 기본 설정과 표시 영역
-     admin.js와 같은 저장소 이름을 사용합니다.
+     01. 표시 영역
   ================================================== */
-
-
 
   const projectsRoot = document.querySelector("#managed-projects");
   const activitiesRoot = document.querySelector("#managed-activities");
 
   // 프로젝트·활동 표시 영역이 없는 페이지에서는 실행하지 않습니다.
   if (!projectsRoot && !activitiesRoot) return;
-
-  // 브라우저에 저장된 사진을 표시하기 위한 임시 주소
-  const imageURLs = new Set();
 
   /* ==================================================
      02. 공통 화면 요소
@@ -47,36 +41,18 @@
   }
 
   /* ==================================================
-     03. 저장소 연결과 목록 읽기
-     읽기가 끝나면 데이터베이스 연결을 닫습니다.
-  ================================================== */
-
-  async function readItems(storeName) {
-    return VodaAPI.list(storeName);
-  }
-
-  /* ==================================================
      04. 사진 표시
      사진 파일이 깨진 경우 안내 문구로 대체합니다.
   ================================================== */
 
   function makePhoto(photo, description, onError) {
     const img = document.createElement("img");
-    const url = photo.url;
-
-
-
     img.alt = description;
     img.loading = "lazy";
     img.decoding = "async";
 
-    img.addEventListener("error", () => {
-      URL.revokeObjectURL(url);
-      imageURLs.delete(url);
-      onError();
-    }, { once: true });
-
-    img.src = url;
+    img.addEventListener("error", onError, { once: true });
+    img.src = photo.url;
 
     return img;
   }
@@ -107,21 +83,23 @@
     if (typeof value !== "string" || !value.trim()) return null;
 
     try {
-      const url = new URL(value);
+      // Relative values such as /analysis/ resolve against this site.
+      const url = new URL(value, location.origin);
 
       // 일반 웹 주소만 외부 링크로 허용합니다.
       if (!["http:", "https:"].includes(url.protocol)) return null;
 
-      const link = makeElement(
-        "a",
-        "managed-project-link",
-        "프로젝트 보기 ↗"
-      );
-
+      const external = url.origin !== location.origin;
+      const link = makeElement("a", "managed-project-link", "프로젝트 보기");
       link.href = url.href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", "프로젝트 보기, 새 탭에서 열기");
+      if (external) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", "프로젝트 보기, 새 탭에서 열기");
+        const mark = makeElement("span", "", " ↗");
+        mark.setAttribute("aria-hidden", "true");
+        link.append(mark);
+      }
 
       return link;
     } catch {
@@ -190,21 +168,6 @@
   ================================================== */
 
   function createSlider(item) {
-    const illustrations = {
-      'voda-20261010-activity-seminars': '/images/activities/seminar-ai.png',
-      'voda-20261010-activity-competition-teams': '/images/activities/team-ai.png',
-      'voda-20261010-activity-history-exploration': '/images/activities/history-ai.png'
-    };
-    if (validPhotos(item).length === 0 && illustrations[item.id]) {
-      const figure = makeElement('figure', 'activity-illustration');
-      const img = makePhoto({url: illustrations[item.id]}, `${item.title} 일러스트`, () => {
-        figure.replaceChildren(makeActivityPlaceholder('일러스트를 표시할 수 없습니다.'));
-      });
-      img.width = 1536;
-      img.height = 1024;
-      figure.append(img);
-      return figure;
-    }
     const slider = makeElement("div", "activity-slider");
     const photoArea = makeElement("div", "activity-slides");
     const dotsArea = makeElement("div", "activity-dots");
@@ -406,9 +369,14 @@
 
     activitiesRoot.replaceChildren(fragment);
     function scrollToActivity() {
-      const id = location.hash.slice(1);
+      let id = location.hash.slice(1);
       if (!id.startsWith('activity-')) return;
-      const target = document.getElementById(decodeURIComponent(id));
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        return;  // malformed hash: ignore instead of breaking the list
+      }
+      const target = document.getElementById(id);
       if (target && activitiesRoot.contains(target)) target.scrollIntoView({block: 'start'});
     }
     scrollToActivity();
@@ -427,7 +395,7 @@
     showMessage(root, "불러오는 중입니다.");
 
     try {
-      const items = await readItems(storeName);
+      const items = await VodaAPI.list(storeName);
       render(items);
     } catch (error) {
       console.error(`[VODA] ${storeName} 목록 읽기 실패`, error);
@@ -441,17 +409,6 @@
       root.setAttribute("aria-busy", "false");
     }
   }
-
-  /*
-    뒤로가기로 복원될 페이지에서는 사진 주소를 유지합니다.
-    페이지를 완전히 떠날 때만 임시 주소를 해제합니다.
-  */
-  window.addEventListener("pagehide", event => {
-    if (event.persisted) return;
-
-    imageURLs.forEach(url => URL.revokeObjectURL(url));
-    imageURLs.clear();
-  });
 
   loadSection(projectsRoot, "projects", renderProjects);
   loadSection(activitiesRoot, "activities", renderActivities);

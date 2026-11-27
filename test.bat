@@ -13,6 +13,6 @@ pause
 exit /b 0
 :failed
 echo.
-echo Tests or setup failed. Copy the error output to Codex.
+echo Tests or setup failed. Copy the error output to your coding agent.
 pause
 exit /b 1

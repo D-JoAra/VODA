@@ -21,9 +21,6 @@
      1. 공통 설정
      ======================================== */
 
-  // 관리자 코드와 같은 저장 키를 사용해야 합니다.
-
-
   // 메뉴를 추가하거나 순서를 바꿀 때 이 배열을 수정하세요.
   const NAV_ITEMS = [
     ["/", "Home"],
@@ -80,7 +77,7 @@
       header.innerHTML = `
         <div class="wrap header-inner">
           <a class="logo" href="/" aria-label="VODA 홈">
-            <img src="images/logo.png" alt="VODA">
+            <img src="images/logo.webp" alt="VODA">
           </a>
 
           <button
@@ -153,7 +150,7 @@
       footer.innerHTML = `
         <div class="wrap footer-inner">
           <a class="logo" href="/" aria-label="VODA 홈">
-            <img src="images/logo.png" alt="VODA">
+            <img src="images/logo.webp" alt="VODA">
           </a>
           <span>Value-Oriented Data Analysis</span>
           <a href="admin">관리자</a>
@@ -519,27 +516,49 @@
     });
   }
   setupProjectTabs();
-  if (document.querySelector('#home-posts, #voda-board-posts')) {
-    const target = document.querySelector('#home-posts, #voda-board-posts');
-    target.textContent = '불러오는 중입니다.';
-    const isHome = Boolean(document.querySelector('#home-posts'));
-    Promise.all([VodaAPI.list('board'), isHome ? VodaAPI.list('activities') : Promise.resolve([])]).then(([posts, activities]) => {
-      const activityPosts = activities.map(item => ({
+  const postList = document.querySelector('#home-posts, #voda-board-posts');
+  if (postList) {
+    const isHome = postList.id === 'home-posts';
+    let started = false;
+
+    function toActivityPost(item) {
+      return {
         ...item,
         source: 'activities',
         category: 'activity',
         date: new Date(item.createdAt).toLocaleDateString('sv-SE', {timeZone: 'Asia/Seoul'}).replaceAll('-', '.')
-      }));
+      };
+    }
+
+    async function loadPosts() {
+      postList.setAttribute('aria-busy', 'true');
+      postList.replaceChildren(createElement('li', 'empty', '불러오는 중입니다.'));
+      // allSettled: one failing source (e.g. activities) must not hide the other.
+      const [board, activities] = await Promise.allSettled([
+        VodaAPI.list('board'),
+        isHome ? VodaAPI.list('activities') : Promise.resolve([])
+      ]);
+      postList.removeAttribute('aria-busy');
+      if (board.status === 'rejected' && (!isHome || activities.status === 'rejected')) {
+        const row = createElement('li', 'empty', '게시글을 불러오지 못했습니다. ' + board.reason.message + ' ');
+        const retry = createElement('button', 'board-button', '다시 시도');
+        retry.type = 'button';
+        retry.addEventListener('click', loadPosts);
+        row.append(retry);
+        postList.replaceChildren(row);
+        return;
+      }
+      const posts = board.status === 'fulfilled' ? board.value : [];
+      const activityPosts = activities.status === 'fulfilled' ? activities.value.map(toActivityPost) : [];
       serverPosts = isHome
         ? [...posts, ...activityPosts].sort((a, b) => b.createdAt - a.createdAt || String(b.id).localeCompare(String(a.id)))
         : posts;
+      if (started) return;  // setup* attach listeners; run them once only
+      started = true;
       setupHome();
       setupBoard();
-    }).catch(error => {
-      target.replaceChildren(createElement('li', 'empty', '게시글을 불러오지 못했습니다. ' + error.message));
-      const retry = createElement('button', 'board-button', '다시 시도');
-      retry.addEventListener('click', () => location.reload());
-      target.parentElement.append(retry);
-    });
+    }
+
+    loadPosts();
   }
 })();

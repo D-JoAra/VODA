@@ -26,7 +26,7 @@ def main():
         password = secrets.token_urlsafe(24)
         # Send test credentials through stdin, never shell arguments or logs.
         subprocess.run([sys.executable, '-c',
-                        'import sys; from server import set_admin; set_admin("browser-test", sys.stdin.read())'],
+                        'import sys; import server; server.init_db(); server.set_admin("browser-test", sys.stdin.read())'],
                        input=password, text=True, cwd=ROOT, env=env, check=True)
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
@@ -210,7 +210,9 @@ def main():
                 visit('/analysis/')
                 expect(visitor.locator('#net canvas')).to_be_visible()
                 visitor.set_viewport_size({'width': 390, 'height': 844})
-                expect(visitor.locator('#panel')).to_be_hidden()
+                # Mobile: the relation panel is a bottom sheet (visible) that leaves most of the graph free.
+                expect(visitor.locator('#panel')).to_be_visible()
+                assert visitor.evaluate("document.getElementById('panel').getBoundingClientRect().height <= innerHeight * 0.4")
                 expect(visitor.locator('#net canvas')).to_be_visible()
                 assert visitor.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
                 visitor.set_viewport_size({'width': 1280, 'height': 720})

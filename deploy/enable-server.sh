@@ -28,9 +28,9 @@ if [[ "$app_dir" =~ [[:space:]\%\"\\] ]]; then
   echo 'Install VODA in a path without spaces, percent signs, quotes or backslashes.' >&2
   exit 1
 fi
-test -x .venv/bin/python
-command -v caddy >/dev/null
-test -f data/voda.sqlite3
+test -x .venv/bin/python || { echo "Missing .venv. See README 7-3." >&2; exit 1; }
+command -v caddy >/dev/null || [[ "${VODA_SKIP_CADDY:-0}" == 1 ]] || { echo "Caddy is not installed. See README 7-3." >&2; exit 1; }
+test -f data/voda.sqlite3 || { echo "No database yet. Run: .venv/bin/python manage.py create-admin" >&2; exit 1; }
 .venv/bin/python - <<'PY'
 import sqlite3
 with sqlite3.connect('file:data/voda.sqlite3?mode=ro', uri=True) as db:
@@ -67,12 +67,19 @@ if [[ "$skip_caddy" != 1 ]] && sudo test -f /etc/caddy/Caddyfile; then
   sudo cp -p /etc/caddy/Caddyfile "/etc/caddy/Caddyfile.backup-$config_stamp"
 fi
 chmod 700 "$app_dir/data"
+staging="$(mktemp -d)"
+trap 'rm -rf "$staging"' EXIT
 
-sudo tee /etc/systemd/system/voda.service >/dev/null <<EOF
+# Build every config in a staging directory and validate it there. /etc is written
+# only after all validation passed, so a broken config never replaces a working one.
+# Rollback: the previous files are kept as *.backup-<stamp> next to the originals.
+cat >"$staging/voda.service" <<EOF
 [Unit]
 Description=VODA FastAPI website
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -95,19 +102,65 @@ ReadWritePaths=$app_dir/data
 WantedBy=multi-user.target
 EOF
 
-if [[ "$skip_caddy" != 1 ]]; then
-  sudo tee /etc/caddy/Caddyfile >/dev/null <<EOF
+# Daily database backup into data/backups/, newest 30 kept.
+cat >"$staging/voda-backup.service" <<EOF
+[Unit]
+Description=VODA database backup
+
+[Service]
+Type=oneshot
+User=$server_user
+WorkingDirectory=$app_dir
+Environment=VODA_DATA_DIR=$app_dir/data
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=$app_dir/.venv/bin/python manage.py backup --keep 30
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=$app_dir/data
+EOF
+
+cat >"$staging/voda-backup.timer" <<EOF
+[Unit]
+Description=Daily VODA database backup
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target
+EOF
+
+# request_body max_size matches the backend upload cap (10 MiB file + multipart overhead).
+cat >"$staging/Caddyfile" <<EOF
 $site {
+    encode zstd gzip
+    request_body {
+        max_size 11MB
+    }
     reverse_proxy 127.0.0.1:$port
 }
 EOF
-  sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+sudo systemd-analyze verify "$staging/voda.service" "$staging/voda-backup.service" "$staging/voda-backup.timer"
+if [[ "$skip_caddy" != 1 ]]; then
+  caddy validate --config "$staging/Caddyfile" --adapter caddyfile
 fi
 
-sudo systemd-analyze verify /etc/systemd/system/voda.service
+for unit in voda.service voda-backup.service voda-backup.timer; do
+  sudo install -m 644 "$staging/$unit" "/etc/systemd/system/$unit"
+done
+if [[ "$skip_caddy" != 1 ]]; then
+  sudo install -m 644 "$staging/Caddyfile" /etc/caddy/Caddyfile
+fi
+
 sudo systemctl daemon-reload
-sudo systemctl enable voda.service
+sudo systemctl enable voda.service voda-backup.timer
 sudo systemctl restart voda.service
+sudo systemctl start voda-backup.timer
 
 VODA_PORT="$port" .venv/bin/python - <<'PY'
 import os, time
@@ -128,13 +181,16 @@ if [[ "$skip_caddy" == 1 ]]; then
   sudo systemctl is-active voda.service
   echo "VODA is running on 127.0.0.1:$port. Caddy was not changed."
   echo "Add this block to /etc/caddy/Caddyfile, then run: sudo systemctl reload caddy"
-  printf '\n%s {\n    reverse_proxy 127.0.0.1:%s\n}\n\n' "$site" "$port"
+  echo
+  cat "$staging/Caddyfile"
   exit 0
 fi
 sudo systemctl enable caddy.service
-sudo systemctl restart caddy.service
+# reload keeps open connections; restart only if Caddy is not running yet.
+sudo systemctl reload-or-restart caddy.service
 sudo systemctl is-active voda.service caddy.service
 echo "Services started. Caddy is obtaining the HTTPS certificate."
 echo "Website: https://$site"
 echo "Admin: https://$site/admin"
+echo "Daily backups: $app_dir/data/backups (sudo systemctl list-timers voda-backup.timer)"
 echo 'If HTTPS is not ready, check: sudo journalctl -u caddy -n 40 --no-pager'

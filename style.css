@@ -8,7 +8,7 @@
 
 :root {
   --navy: #0b1f3b;
-  --teal: #12a8a2;
+  --teal: #0e847f;
   --ink: #17263d;
   --muted: #64748b;
   --line: #e2eaf0;
@@ -17,8 +17,8 @@
   --page-muted: #6b7280;
   --page-line: #dce2e9;
   --page-soft: #f2f4f7;
-  --page-teal: #149f98;
-  --page-teal-hover: #10847e;
+  --page-teal: #10837e;
+  --page-teal-hover: #0c6b66;
 }
 
 * {
@@ -27,8 +27,6 @@
 
 html {
   scroll-behavior: smooth;
-
-
   /* 페이지 길이가 달라도 상단 메뉴의 좌우 위치를 유지합니다. */
   overflow-y: scroll;
 }
@@ -463,7 +461,7 @@ textarea:focus-visible {
 }
 
 .home-notice-heading > span {
-  color: #00a49c;
+  color: #00847e;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.22em;
@@ -525,7 +523,7 @@ textarea:focus-visible {
 }
 
 .home-more:hover {
-  color: #00a49c;
+  color: #00847e;
 }
 
 .post-list {
@@ -866,6 +864,7 @@ textarea:focus-visible {
 }
 
 .activity-row {
+  scroll-margin-top: 90px; /* keep the sticky header off the linked heading */
   display: grid;
   grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
   align-items: center;
@@ -889,9 +888,6 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-.activity-illustration { margin: 0; min-width: 0; }
-.activity-illustration img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.activity-illustration figcaption { margin-top: 10px; color: #697685; font-size: 12px; }
 
 .activity-slides {
   aspect-ratio: 16 / 9;
@@ -919,7 +915,7 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   background: #e5e9ee;
-  color: #7b8794;
+  color: #67717c;
 }
 
 .activity-photo-placeholder span {
@@ -1146,7 +1142,7 @@ textarea:focus-visible {
 
 .project-entry-image span {
   padding: 15px;
-  color: #7b8794;
+  color: #67717c;
   font-size: 14px;
   text-align: center;
   word-break: keep-all;
@@ -1160,17 +1156,6 @@ textarea:focus-visible {
 }
 
 /* ---------- 분석 결과 ---------- */
-
-.project-analysis-placeholder {
-  display: grid;
-  place-items: center;
-  min-height: 550px;
-  padding: 30px;
-  border: 1px solid var(--page-line);
-  background: var(--page-soft);
-  color: #7b8794;
-  text-align: center;
-}
 
 .project-analysis-frame {
   display: block;
@@ -1246,13 +1231,8 @@ a.board-pin:hover {
 
 .board-pin-date {
   margin-top: 12px;
-  color: #8793a2;
+  color: #67717c;
   font-size: 13px;
-}
-
-.board-pin-placeholder .board-pin-title {
-  color: #7b8794;
-  font-weight: 500;
 }
 
 /* ---------- 분류와 검색 ---------- */
@@ -1356,7 +1336,7 @@ a.board-pin:hover {
 }
 
 .board-post-item time {
-  color: #8793a2;
+  color: #67717c;
   font-size: 13px;
   text-align: right;
 }
@@ -1364,7 +1344,7 @@ a.board-pin:hover {
 .board-empty {
   padding: 65px 20px;
   border-bottom: 1px solid #e1e5eb;
-  color: #8793a2;
+  color: #67717c;
   text-align: center;
 }
 
@@ -1410,7 +1390,7 @@ a.board-pin:hover {
 }
 
 .board-detail-meta {
-  color: #8793a2;
+  color: #67717c;
   font-size: 14px;
 }
 
@@ -1536,7 +1516,7 @@ a.board-pin:hover {
 .managed-empty {
   grid-column: 1 / -1;
   padding: 55px 20px;
-  color: #8793a2;
+  color: #67717c;
   text-align: center;
 }
 
@@ -2044,11 +2024,7 @@ a.board-pin:hover {
     aspect-ratio: 16 / 9;
   }
 
-  .project-analysis-placeholder {
-    min-height: 400px;
-  }
-
-  /* ---------- Board ---------- */
+    /* ---------- Board ---------- */
 
   .board-content {
     padding-top: 25px;
@@ -2121,4 +2097,9 @@ a.board-pin:hover {
     width: 200px;
     margin: 0 auto;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

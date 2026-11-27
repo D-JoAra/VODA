@@ -93,14 +93,17 @@ Windows 방화벽 허용 창이 뜨면 "개인 네트워크"를 허용하세요.
 
 - 글, 사진, 관리자 계정은 모두 `data/voda.sqlite3` 한 파일에 저장됩니다. **이 폴더를 지우지 마세요.**
 - 각 컴퓨터마다 DB가 따로 생기므로, 내 컴퓨터에 올린 글은 다른 사람 컴퓨터에는 보이지 않습니다.
-- 백업 (서버 실행 중에도 가능):
+- 백업 (서버 실행 중에도 가능). `data/backups/`에 시각이 붙은 파일로 저장되고 최신 30개만 남습니다:
 
   ```bash
-  .venv/bin/python manage.py backup --output voda-backup.sqlite3
+  .venv/bin/python manage.py backup
   ```
 
-  복원: 서버를 끄고, 기존 `data` 폴더를 따로 보관한 뒤, 빈 `data` 폴더에 백업 파일을 `voda.sqlite3` 이름으로 넣습니다.
+  서버에 배포하면(7장) 매일 04:30에 자동으로 백업됩니다.
+  복원: 서버를 끄고(`sudo systemctl stop voda`), `data/voda.sqlite3`·`voda.sqlite3-wal`·`voda.sqlite3-shm`을 다른 곳으로 옮긴 뒤, 백업 파일을 `data/voda.sqlite3` 이름으로 복사하고 서버를 켭니다.
   백업에는 계정 정보가 들어 있으니 공개하지 마세요.
+- 처음 설치한 사이트에 동아리 기본 글(공지 3개, 활동 3개, 프로젝트 2개)을 넣으려면 `.venv/bin/python manage.py seed`.
+  이미 있는 글은 건드리지 않고, 한 번 넣었다가 관리자가 지운 글은 다시 넣지 않습니다.
 
 ---
 
@@ -180,7 +183,8 @@ cd ~/VODA
 bash deploy/enable-server.sh myclub.duckdns.org
 ```
 
-스크립트가 하는 일: `voda` systemd 서비스 생성(부팅 시 자동 시작, `VODA_HTTPS=1`), `/etc/caddy/Caddyfile`을 백업 후 VODA용으로 교체, 서비스 재시작, `/api/health` 확인.
+스크립트가 하는 일: 설정 파일을 임시 폴더에서 먼저 만들고 검사(`systemd-analyze verify`, `caddy validate`)한 다음에만 설치합니다. 검사에 실패하면 기존 설정은 그대로입니다.
+설치 내용: `voda` systemd 서비스(부팅 시 자동 시작, `VODA_HTTPS=1`), 매일 DB 백업 타이머(`voda-backup.timer`), VODA용 `/etc/caddy/Caddyfile`(HTTPS, gzip/zstd 압축, 요청 크기 11MB 제한). 기존 설정은 `*.backup-<시각>`으로 남습니다. 끝나면 `/api/health`를 확인합니다.
 `sudo` 비밀번호를 물을 수 있습니다. 스크립트 자체를 `sudo`로 실행하지 마세요.
 
 **이미 Caddy로 다른 사이트를 운영 중인 서버라면** (스크립트가 이를 감지하면 덮어쓰지 않고 멈춥니다):
@@ -196,6 +200,10 @@ VODA_SKIP_CADDY=1 VODA_PORT=8002 bash deploy/enable-server.sh myclub.duckdns.org
   ```bash
   sudo nano /etc/caddy/Caddyfile        # 아래 블록 추가
   #   myclub.duckdns.org {
+  #       encode zstd gzip
+  #       request_body {
+  #           max_size 11MB
+  #       }
   #       reverse_proxy 127.0.0.1:8002
   #   }
   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
@@ -217,10 +225,11 @@ sudo systemctl status voda caddy --no-pager
 
 ```bash
 cd ~/VODA
-.venv/bin/python manage.py backup --output ~/voda-backup-$(date +%Y%m%d-%H%M).sqlite3
+.venv/bin/python manage.py backup
 git pull --ff-only
 .venv/bin/pip install -r requirements.txt
-sudo systemctl restart voda
+sudo systemctl restart voda          # 시작할 때 DB 구조를 자동으로 최신화합니다
+bash deploy/enable-server.sh myclub.duckdns.org   # deploy/ 가 바뀐 업데이트일 때만
 curl -fsS http://127.0.0.1:8000/api/health
 ```
 
@@ -237,9 +246,9 @@ curl -fsS http://127.0.0.1:8000/api/health
 | 관리자 로그인이 계속 풀림 | `http://`가 아니라 `https://`로 접속 (Secure 쿠키) |
 | 비밀번호 분실 | 서버에서 `cd ~/VODA && .venv/bin/python manage.py create-admin` 후 같은 아이디로 새 비밀번호 |
 
-### 7-9. Claude Code 등 AI 에이전트로 배포할 때
+### 7-9. AI 에이전트(Claude Code, Antigravity 등)로 배포할 때
 
-이 README만 보고 에이전트(Claude Code CLI 등)에게 배포를 맡길 수 있습니다. 예시 요청:
+에이전트는 저장소의 `AGENTS.md`를 자동으로 읽습니다. 예시 요청:
 
 > https://github.com/aigtrtr2222/VODA 의 README 7장을 따라 이 서버에 VODA를 배포해줘. 도메인은 `myclub.duckdns.org`.
 
@@ -260,26 +269,40 @@ curl -fsS http://127.0.0.1:8000/api/health
 ### 기능 요약
 
 - **Board**: 공지/활동/모집 분류, 등록·수정·삭제, 고정 공지(2개), 제목 검색, 6개씩 페이지 이동
-- **Home**: Board 최신 글 6개와 분류별 목록
+- **Home**: Board 최신 글과 Activities를 합쳐 6개
 - **Activities**: 제목·설명·사진 최대 20장, 관리자에서 사진 순서 변경
-- **Projects**: 제목·설명·분류·대표 사진 1장·외부 링크 + 관계망/미니게임 탭
-- **사진**: JPG/PNG/WebP, 10MB·4천만 화소 이하. 서버에서 방향 보정 → 긴 변 2400px 이하 WebP 변환, EXIF/GPS 제거
+- **Projects**: 제목·설명·분류·대표 사진 1장·링크(외부 http(s) 주소 또는 `/analysis/` 같은 사이트 내부 경로) + 관계망/미니게임 탭
+- **사진**: JPG/PNG/WebP, 10MB·4천만 화소 이하. 서버에서 방향 보정 → 긴 변 2400px 이하 WebP 변환, 메타데이터(EXIF/GPS) 제거. 글을 지우거나 사진을 빼면 사진도 지워지고, 어느 글에도 붙지 않은 업로드는 24시간 뒤 정리
 - 방문자는 로그인 없이 조회, 저장·수정·삭제·업로드는 관리자만 가능
+- 두 곳에서 같은 글을 고치면 나중 저장이 409로 막히고, 관리자 화면은 입력 내용을 지키면서 다시 저장할지 묻습니다
 - 로그인 12시간 유지, 한 IP에서 15분 내 10회 실패 시 제한
 
 ### 폴더 구조
 
 | 경로 | 내용 |
 |---|---|
-| `server.py` | FastAPI 백엔드 (인증, 콘텐츠, 사진, 정적 파일) |
+| `server.py` | FastAPI 백엔드 (DB 스키마·마이그레이션, 인증, 콘텐츠, 사진, 정적 파일) |
 | `run.py` | 첫 관리자 생성 + 서버 실행 |
-| `manage.py` | `create-admin`, `backup` 명령 |
+| `manage.py` | 관리 명령 (아래 표) |
+| `seed.py`, `seed/posts.json` | 동아리 기본 글 등록 (`manage.py seed`) |
 | `*.html`, `style.css`, `script.js`, `content.js`, `api.js` | 방문자 화면 |
 | `admin.html`, `admin.js`, `admin.css` | 관리자 화면 |
 | `analysis/` | 독립운동가 관계망(`index.html` + `vis-network.min.js`), `minigame/`, `quiz/`, `reports/` |
-| `images/` | 사이트 기본 이미지 |
-| `deploy/enable-server.sh` | Ubuntu 서버용 systemd + Caddy HTTPS 설정 스크립트 |
+| `images/` | 사이트 기본 이미지 (WebP) |
+| `deploy/enable-server.sh` | Ubuntu 서버용 systemd + 백업 타이머 + Caddy HTTPS 설정 스크립트 |
 | `tests/` | pytest API 테스트, Playwright 브라우저 검사 |
+| `docs/` | 수동 점검표, 이미지 생성 기록, 미니게임 출처 |
+| `AGENTS.md` | AI 에이전트 작업 규칙 (Claude Code는 `CLAUDE.md`를 거쳐 읽음) |
+
+### manage.py 명령
+
+| 명령 | 기능 |
+|---|---|
+| `create-admin` | 관리자 생성 또는 비밀번호 재설정 (터미널에서 직접 입력) |
+| `list-admins` / `delete-admin <이름>` | 관리자 목록 / 삭제 (마지막 1명은 삭제 불가) |
+| `backup [--output 경로] [--keep N]` | DB 백업 (기본 `data/backups/`, 최신 30개 유지) |
+| `seed` | `seed/posts.json`의 기본 글 등록 |
+| `gc-photos` | 어느 글에도 연결되지 않은 사진 정리 |
 
 ### 환경 변수
 
@@ -288,28 +311,28 @@ curl -fsS http://127.0.0.1:8000/api/health
 | `VODA_HOST` | `127.0.0.1` | 바인딩 주소 (`0.0.0.0`이면 외부 접속 허용) |
 | `VODA_PORT` | `8000` | 포트 |
 | `VODA_DATA_DIR` | `./data` | DB 저장 폴더 |
-| `VODA_HTTPS` | `0` | `1`이면 Secure 쿠키 (HTTPS 배포 시) |
+| `VODA_HTTPS` | `0` | `1`이면 Secure 쿠키와 HSTS (HTTPS 배포 시) |
 | `VODA_SKIP_CADDY` | `0` | `deploy/enable-server.sh` 전용: `1`이면 Caddy 설정을 건드리지 않음 |
 | `VODA_REPLACE_CADDY` | `0` | `deploy/enable-server.sh` 전용: `1`이면 다른 사이트가 있어도 Caddyfile 교체 |
 
 ### API
 
-실행 후 http://127.0.0.1:8000/docs 에서 스키마를 볼 수 있습니다.
 쓰기 요청에는 `X-Voda-Request: 1` 헤더와 로그인 세션 쿠키(HttpOnly)가 필요합니다.
+요청 본문은 사진 업로드 10MB+64KB, 그 외 1MB까지입니다. `/docs` 자동 문서는 공개 서버에서 끄도록 비활성화했습니다.
 
 | 메서드 | 경로 | 기능 |
 |---|---|---|
 | POST | `/api/auth/login` | 로그인 |
 | GET | `/api/auth/me` | 세션 확인 |
 | POST | `/api/auth/logout` | 로그아웃 |
-| GET | `/api/content/{kind}` | 목록 (q/category/limit/offset) |
+| GET | `/api/content/{kind}` | 목록 (q=제목 검색, category, limit, offset) |
 | GET | `/api/content/{kind}/{id}` | 상세 |
 | POST | `/api/content/{kind}` | 생성 |
 | PUT | `/api/content/{kind}/{id}` | 수정 (현재 `updatedAt` 필요, 충돌 시 409) |
-| DELETE | `/api/content/{kind}/{id}?updatedAt=...` | 삭제 |
+| DELETE | `/api/content/{kind}/{id}?updatedAt=...` | 삭제 (글에 붙은 사진도 삭제) |
 | POST | `/api/photos` | 사진 업로드 (multipart `file`) |
 | GET | `/media/{id}` | 사진 조회 (WebP) |
-| GET | `/api/health` | 상태 확인 |
+| GET | `/api/health` | 상태 확인 (DB를 읽을 수 없으면 503) |
 
 `kind`: `board`, `activities`, `projects`
 
@@ -322,8 +345,19 @@ curl -fsS http://127.0.0.1:8000/api/health
 
 Windows는 `test.bat`을 더블클릭해도 됩니다. 테스트는 임시 DB만 사용합니다.
 
+실제 브라우저 검사 (설치된 Chrome 필요):
+
+```bash
+.venv/bin/python -m pip install -r requirements-browser.txt
+.venv/bin/python tests/browser_check.py
+.venv/bin/python tests/quiz_browser_check.py
+.venv/bin/python tests/minigame_browser_check.py
+```
+
+사람이 직접 확인할 항목은 `docs/manual-test-checklist.md`에 있습니다.
+
 ### 참고
 
-- 개발 인수인계: `HANDOFF.md`, 작업 규칙: `AGENTS.md`, 기능 체크리스트: `TEST_CHECKLIST.md`
-- 미니게임 이미지·라이선스 출처: `analysis/minigame/SOURCES.md`
+- 작업 규칙: `AGENTS.md`. 변경 이력은 `git log`를 봅니다.
+- 미니게임 이미지·라이선스 출처: `docs/minigame-sources.md`, 활동 일러스트 생성 기록: `docs/image-generation.md`
 - 원본 프론트엔드: [minzi0/VODA](https://github.com/minzi0/VODA)

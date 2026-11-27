@@ -2,7 +2,7 @@
 
 - Rule reference: https://suikagame.jp/about/ (Aladdin X official Suika Game introduction). Original game code, interface and branded graphics are not copied.
 - Physics: Matter.js 0.20.0, https://github.com/liabru/matter-js/tree/0.20.0 . Vendored matter.min.js and MATTER-LICENSE.txt (MIT). No runtime CDN required.
-- Portrait atlas: generated with built-in image_gen on 2026-10-11 and copied unchanged to portraits.png. These are stylized motifs, not archival portraits. Cell order: Yu Gwan-sun, An Jung-geun, Yun Bong-gil, Yi Yuk-sa, Yun Dong-ju, Kim Gu. The sequence is for gameplay, not a historical ranking.
+- Portrait atlas: generated with built-in image_gen on 2026-10-11 and copied unchanged to portraits.webp. These are stylized motifs, not archival portraits. Cell order: Yu Gwan-sun, An Jung-geun, Yun Bong-gil, Yi Yuk-sa, Yun Dong-ju, Kim Gu. The sequence is for gameplay, not a historical ranking.
 - Final flag is drawn in canvas with a taegeuk and four trigrams. No source PDF, private data or database included.
 
 ## Image prompt
