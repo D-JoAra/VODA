@@ -63,11 +63,7 @@
       "activity-photo-placeholder"
     );
 
-    const icon = makeElement("span", "", "▧");
-    icon.setAttribute("aria-hidden", "true");
-
     placeholder.append(
-      icon,
       makeElement("p", "", text)
     );
 
@@ -148,13 +144,11 @@
             }
           )
         );
+        article.append(copy, image);
       } else {
-        image.append(
-          makeElement("span", "", "등록된 이미지가 없습니다.")
-        );
+        article.classList.add("project-entry--text-only");
+        article.append(copy);
       }
-
-      article.append(copy, image);
       fragment.append(article);
     }
 

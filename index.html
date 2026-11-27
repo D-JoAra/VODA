@@ -16,99 +16,137 @@
   <header id="site-header" class="site-header"></header>
 
   <main>
-    <section class="home-hero">
-      <div class="wrap home-hero-inner">
+    <section class="home-front" aria-labelledby="home-title">
+      <div class="wrap">
+        <div class="front-meta">
+          <p class="front-colophon">Value-Oriented Data Analysis · 대학생 AI·데이터 분석 연합 동아리</p>
+          <button
+            type="button"
+            id="secret-quiz-trigger"
+            class="seal-button"
+            aria-label="VODA 기록 인장"
+            title="톡, 톡…"
+          ><span aria-hidden="true">VODA · 記</span></button>
+        </div>
 
-        <div class="home-copy">
-          <p class="home-kicker">
-            <span>VODA</span>
-            <i aria-hidden="true"></i>
-            <span>Value-Oriented<br>Data Analysis</span>
-          </p>
+        <div class="front-grid">
+          <div class="front-lead">
+            <h1 id="home-title">오늘을 분석하고,<br>내일을 설계하다</h1>
+            <p class="front-dek">
+              다양한 전공의 대학생이 모여 AI·데이터 분석으로 사회적 가치를 탐구합니다.
+            </p>
 
-          <h1>
-            오늘을 분석하고,<br>
-            <em>내일을 설계하다</em>
-          </h1>
+            <article class="front-feature" aria-labelledby="feature-title">
+              <p class="front-feature-kind">주요 연구 자료</p>
+              <h2 id="feature-title">독립운동가 관계망과 안동 독립운동 연구 보고서</h2>
+              <p class="front-feature-summary">
+                독립운동의 역사를 인물·단체·사건의 연결로 살펴보는 관계망 시각화와,
+                안동 내앞마을·풍산 일대 사회주의 계열 독립운동의 재조명 및 서훈 과제를
+                정리한 연구 보고서를 공개하고 있습니다.
+              </p>
 
-          <p class="home-description">데이터와 사람을 보다</p>
+              <dl class="front-facts" aria-label="독립운동가 관계망 수록 규모">
+                <div class="front-fact">
+                  <dt>인물</dt>
+                  <dd>208명</dd>
+                </div>
+                <div class="front-fact">
+                  <dt>단체</dt>
+                  <dd>55개</dd>
+                </div>
+                <div class="front-fact">
+                  <dt>사건</dt>
+                  <dd>50개</dd>
+                </div>
+                <div class="front-fact">
+                  <dt>관계</dt>
+                  <dd>492건</dd>
+                </div>
+              </dl>
 
-          <div class="home-actions">
-            <a class="home-primary" href="projects">
-              프로젝트 보기 <span>→</span>
-            </a>
-
-            <a class="home-secondary" href="about">
-              VODA 소개 <span>→</span>
-            </a>
+              <div class="front-links">
+                <a class="button-primary" href="analysis/">관계망 탐색하기 <span aria-hidden="true">→</span></a>
+                <a class="inline-link" href="analysis/reports/andong/">안동 연구 보고서 읽기 <span aria-hidden="true">→</span></a>
+                <a class="inline-link" href="projects">프로젝트 전체 <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
           </div>
-        </div>
 
-        <div class="home-mascot">
-          <img
-            src="images/home-peek.webp"
-            width="1536"
-            height="1024"
-            fetchpriority="high"
-            alt="페이지 아래에서 살짝 올라오는 VODA 캐릭터"
-          >
-          <button type="button" id="secret-quiz-trigger" aria-label="VODA 캐릭터" title="톡, 톡…" tabindex="0"></button>
-        </div>
+          <section class="home-notices" id="home-notices" aria-labelledby="home-notices-title">
+            <div class="home-notice-head">
+              <h2 id="home-notices-title">소식</h2>
+              <a class="home-more" href="board">더보기 <span aria-hidden="true">→</span></a>
+            </div>
 
+            <div class="home-notice-top">
+              <div class="tabs" role="group" aria-label="공지 분류">
+                <button
+                  type="button"
+                  class="tab active"
+                  data-category="all"
+                  aria-pressed="true"
+                >전체</button>
+
+                <button
+                  type="button"
+                  class="tab"
+                  data-category="notice"
+                  aria-pressed="false"
+                >공지</button>
+
+                <button
+                  type="button"
+                  class="tab"
+                  data-category="activity"
+                  aria-pressed="false"
+                >활동</button>
+
+                <button
+                  type="button"
+                  class="tab"
+                  data-category="recruit"
+                  aria-pressed="false"
+                >모집</button>
+              </div>
+            </div>
+
+            <ul id="home-posts" class="post-list"></ul>
+          </section>
+        </div>
       </div>
     </section>
 
-    <section class="home-notices" id="home-notices">
-      <div class="wrap home-notice-grid">
-
-        <div class="home-notice-heading">
-          <span>NOTICE</span>
-          <h2>공지사항</h2>
-          <p>
-            VODA의 새로운 소식과<br>
-            다양한 활동들을 확인해보세요.
+    <section class="home-directory" aria-labelledby="directory-title">
+      <div class="wrap directory-grid">
+        <div class="directory-intro">
+          <h2 id="directory-title">배움에서 현장으로</h2>
+          <p class="directory-note">
+            스터디에서 익힌 데이터 분석과 윤리 논의를 공모전 프로젝트와 현장 탐구로 연결합니다.
           </p>
-        </div>
-
-        <div class="home-notice-content">
-          <div class="home-notice-top">
-
-            <div class="tabs" role="group" aria-label="공지 분류">
-              <button
-                type="button"
-                class="tab active"
-                data-category="all"
-                aria-selected="true"
-              >전체</button>
-
-              <button
-                type="button"
-                class="tab"
-                data-category="notice"
-                aria-selected="false"
-              >공지</button>
-
-              <button
-                type="button"
-                class="tab"
-                data-category="activity"
-                aria-selected="false"
-              >활동</button>
-
-              <button
-                type="button"
-                class="tab"
-                data-category="recruit"
-                aria-selected="false"
-              >모집</button>
-            </div>
-
-            <a class="home-more" href="board">더보기 →</a>
+          <div class="directory-links">
+            <a class="inline-link" href="about">동아리 소개 <span aria-hidden="true">→</span></a>
+            <a class="inline-link" href="activities">활동 기록 <span aria-hidden="true">→</span></a>
           </div>
-
-          <ul id="home-posts" class="post-list"></ul>
         </div>
 
+        <dl class="directory-list">
+          <div class="directory-item">
+            <dt>지부별 스터디</dt>
+            <dd>AI·데이터 기술을 배우고 사회적 쟁점을 함께 토론합니다.</dd>
+          </div>
+          <div class="directory-item">
+            <dt>네트워킹</dt>
+            <dd>다른 지부와 만나 경험과 생각을 나눕니다.</dd>
+          </div>
+          <div class="directory-item">
+            <dt>공모전 TF</dt>
+            <dd>관심 주제로 팀을 구성해 공모전 프로젝트를 진행합니다.</dd>
+          </div>
+          <div class="directory-item">
+            <dt>핸즈 온 필드</dt>
+            <dd>현장을 직접 방문해 필요한 기술과 문제를 살펴봅니다.</dd>
+          </div>
+        </dl>
       </div>
     </section>
   </main>

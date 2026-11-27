@@ -16,77 +16,63 @@
   <header id="site-header" class="site-header"></header>
 
   <main>
-    <!-- 얇은 상단 배너 -->
-    <section class="apply-banner">
-      <div class="wrap">
-        <h1>Apply</h1>
+    <section class="page-head">
+      <div class="wrap page-head-inner">
+        <h1>모집 안내</h1>
       </div>
     </section>
 
-    <!-- 모집 기간 안내 -->
     <section class="apply-closed" aria-labelledby="recruitment-title">
       <div class="wrap apply-closed-grid">
-
         <div class="apply-closed-copy">
-          <span class="apply-kicker">RECRUITMENT</span>
+          <p class="apply-status">모집 종료</p>
+          <h2 id="recruitment-title">현재 모집 기간이 아닙니다</h2>
 
-          <h2 id="recruitment-title">
-            현재 모집 기간이 아닙니다
-          </h2>
-
-          <p>
+          <p class="apply-body">
             모집 소식은
-            <a href="board" class="apply-board-link">Board</a>/인스타그램에서
-            확인해주세요.
+            <a href="board" class="apply-board-link">Board</a>와 인스타그램에서
+            안내합니다.
           </p>
 
-          <a
-            class="apply-instagram-button"
-            href="https://www.instagram.com/voda_data_ai"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg
-              width="23"
-              height="23"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
+          <div class="apply-actions">
+            <a
+              class="apply-instagram-button"
+              href="https://www.instagram.com/voda_data_ai"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <rect
-                x="3"
-                y="3"
-                width="18"
-                height="18"
-                rx="5"
-              ></rect>
-              <circle cx="12" cy="12" r="4"></circle>
-              <circle
-                cx="17.5"
-                cy="6.5"
-                r="1"
-                fill="currentColor"
-                stroke="none"
-              ></circle>
-            </svg>
+              <span>VODA 인스타그램 바로가기</span>
+              <span aria-hidden="true">→</span>
+              <span class="apply-sr-only">새 탭에서 열림</span>
+            </a>
 
-            <span>VODA인스타그램 바로가기</span>
-            <span aria-hidden="true">→</span>
-            <span class="apply-sr-only">새 탭에서 열림</span>
-          </a>
+            <a class="inline-link" href="board">게시판 공지 확인 <span aria-hidden="true">→</span></a>
+          </div>
         </div>
 
-        <div class="apply-closed-art">
-          <img
-            src="images/apply-closed.webp"
-            width="1145"
-            height="1374"
-            alt="CLOSED 노트를 들고 있는 VODA 캐릭터"
-          >
-        </div>
-
+        <aside class="apply-channels" aria-label="안내 채널">
+          <h3>안내 채널</h3>
+          <dl class="channel-ledger">
+            <div class="channel-row">
+              <dt>게시판</dt>
+              <dd><a href="board">모집 공지 및 주요 안내</a></dd>
+            </div>
+            <div class="channel-row">
+              <dt>인스타그램</dt>
+              <dd>
+                <a
+                  href="https://www.instagram.com/voda_data_ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >@voda_data_ai<span class="apply-sr-only"> 새 탭에서 열림</span></a>
+              </dd>
+            </div>
+            <div class="channel-row">
+              <dt>동아리 소개</dt>
+              <dd><a href="about">가치와 주요 활동 살펴보기</a></dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </section>
   </main>

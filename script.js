@@ -73,11 +73,11 @@
       location.pathname.split("/").pop() || "/";
 
     if (header) {
-      // 아래 HTML에는 고정된 메뉴·브랜드 정보만 들어갑니다.
+      // Static navigation and brand markup only.
       header.innerHTML = `
         <div class="wrap header-inner">
           <a class="logo" href="/" aria-label="VODA 홈">
-            <img src="images/logo.webp" alt="VODA">
+            <img src="images/logo.webp" alt="VODA" width="788" height="190">
           </a>
 
           <button
@@ -86,7 +86,7 @@
             aria-label="메뉴 열기"
             aria-expanded="false"
             aria-controls="site-navigation"
-          >☰</button>
+          >메뉴</button>
 
           <nav
             id="site-navigation"
@@ -119,6 +119,7 @@
         navigation.classList.remove("open");
         menuButton.setAttribute("aria-expanded", "false");
         menuButton.setAttribute("aria-label", "메뉴 열기");
+        menuButton.textContent = "메뉴";
       }
 
       menuButton.addEventListener("click", () => {
@@ -129,6 +130,7 @@
           "aria-label",
           open ? "메뉴 닫기" : "메뉴 열기"
         );
+        menuButton.textContent = open ? "닫기" : "메뉴";
       });
 
       header.addEventListener("keydown", event => {
@@ -141,19 +143,24 @@
         }
       });
 
-      // 모바일 메뉴를 연 뒤 PC 크기로 바꾸면 상태를 초기화합니다.
-      window.matchMedia("(max-width: 650px)")
+      // Reset mobile menu state when resizing back to desktop width.
+      window.matchMedia("(max-width: 720px)")
         .addEventListener("change", closeMenu);
     }
 
     if (footer) {
       footer.innerHTML = `
         <div class="wrap footer-inner">
-          <a class="logo" href="/" aria-label="VODA 홈">
-            <img src="images/logo.webp" alt="VODA">
-          </a>
-          <span>Value-Oriented Data Analysis</span>
-          <a href="admin">관리자</a>
+          <div class="footer-brand">
+            <a class="logo" href="/" aria-label="VODA 홈">
+              <img src="images/logo.webp" alt="VODA" width="788" height="190">
+            </a>
+            <span class="footer-note">Value-Oriented Data Analysis · 대학문화유니온과 함께합니다</span>
+          </div>
+          <div class="footer-links">
+            <a href="https://www.instagram.com/voda_data_ai" target="_blank" rel="noopener noreferrer">인스타그램</a>
+            <a href="admin">관리자</a>
+          </div>
         </div>
       `;
     }
@@ -192,11 +199,10 @@
       posts.slice(0, HOME_POST_LIMIT).forEach(post => {
         const row = createElement("li", "post-row");
 
-        const link = createElement(
-          "a",
-          "post-title",
-          `[${categoryLabel(post.category)}] ${post.title}`
-        );
+        const link = createElement("a", "post-title");
+        const badge = createElement("span", "post-cat", categoryLabel(post.category));
+        const text = createElement("span", "post-text", post.title);
+        link.append(badge, text);
 
         link.href = post.source === 'activities'
           ? `/activities#activity-${encodeURIComponent(post.id)}`
