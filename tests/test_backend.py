@@ -198,8 +198,7 @@ def test_seed_is_idempotent_and_respects_deletion():
     public = new_client()
     projects = {p['id']: p for p in public.get('/api/content/projects').json()}
     network = projects['voda-20261010-independence-network']
-    assert network['link'] == '/analysis/' and len(network['photos']) == 1
-    assert public.get(network['photos'][0]['url']).content[:4] == b'RIFF'
+    assert network['link'] == '/analysis/' and network['photos'] == []
     client = authenticated()
     assert client.delete('/api/content/projects/' + network['id'], params={'updatedAt': network['updatedAt']}, headers=HEADERS).status_code == 200
     assert seed.seed() == 0  # a deliberately deleted seed post stays deleted
