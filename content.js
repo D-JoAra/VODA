@@ -111,13 +111,32 @@
 
     const fragment = document.createDocumentFragment();
 
+    // The Andong report has its own static block (read + Word download).
+    // If a managed project points at the same report, show it once: the entry
+    // takes over the block's links and the block is removed.
+    const reportBlock = document.querySelector("#andong-report");
+    const reportLinks = reportBlock?.querySelector(".project-report-links");
+    let reportMerged = false;
+
+    function isReportLink(value) {
+      if (!reportBlock || !reportLinks || typeof value !== "string") return false;
+      try {
+        const url = new URL(value, location.origin);
+        const path = url.pathname.replace(/\/?$/, "/");
+        return url.origin === location.origin && path === reportBlock.dataset.reportPath;
+      } catch {
+        return false;
+      }
+    }
+
     for (const item of items) {
       const article = makeElement("article", "project-entry");
+      const margin = makeElement("div", "project-entry-margin");
       const copy = makeElement("div", "project-entry-copy");
       const image = makeElement("div", "project-entry-image");
 
       if (item.projectCategory) {
-        copy.append(
+        margin.append(
           makeElement("span", "project-category", item.projectCategory)
         );
       }
@@ -127,8 +146,13 @@
         makeElement("p", "", item.description || "")
       );
 
-      const link = makeProjectLink(item.link);
-      if (link) copy.append(link);
+      if (!reportMerged && isReportLink(item.link)) {
+        copy.append(reportLinks);
+        reportMerged = true;
+      } else {
+        const link = makeProjectLink(item.link);
+        if (link) copy.append(link);
+      }
 
       const photo = validPhotos(item)[0];
 
@@ -144,15 +168,16 @@
             }
           )
         );
-        article.append(copy, image);
+        article.append(margin, copy, image);
       } else {
         article.classList.add("project-entry--text-only");
-        article.append(copy);
+        article.append(margin, copy);
       }
       fragment.append(article);
     }
 
     projectsRoot.replaceChildren(fragment);
+    if (reportMerged) reportBlock.remove();
   }
 
   /* ==================================================
@@ -351,13 +376,29 @@
       const article = makeElement("article", "activity-row");
       article.id = `activity-${item.id}`;
       const copy = makeElement("div", "activity-copy");
+      const margin = makeElement("p", "activity-margin");
+
+      // Marginal note: the day the record was written (Seoul time).
+      const written = new Date(item.createdAt);
+      if (!Number.isNaN(written.getTime())) {
+        const day = written.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+        const time = makeElement("time", "", day.replaceAll("-", "."));
+        time.dateTime = day;
+        margin.append(time, makeElement("span", "", "기록"));
+      }
 
       copy.append(
         makeElement("h2", "", item.title),
         makeElement("p", "", item.description || "")
       );
 
-      article.append(createSlider(item), copy);
+      // A record without photos is set as text only instead of an empty frame.
+      if (validPhotos(item).length > 0) {
+        article.append(margin, createSlider(item), copy);
+      } else {
+        article.classList.add("activity-row--text-only");
+        article.append(margin, copy);
+      }
       fragment.append(article);
     }
 

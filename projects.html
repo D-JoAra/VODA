@@ -7,6 +7,9 @@
 
   <title>Projects | VODA</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="api.js" defer></script>
   <script src="script.js" defer></script>
@@ -55,7 +58,10 @@
       >
         <div class="projects-grid" id="managed-projects"></div>
 
-        <article class="project-report-card">
+        <!-- Andong report. When a managed project links to this report, content.js
+             moves these links into that entry and removes this block, so the report
+             is presented once. Without such an entry the block stays as it is. -->
+        <article class="project-report-card" id="andong-report" data-report-path="/analysis/reports/andong/">
           <div class="project-report-meta">
             <span class="project-category">연구 보고서</span>
           </div>

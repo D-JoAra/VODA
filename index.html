@@ -7,6 +7,9 @@
 
   <title>VODA | 오늘을 분석하고, 내일을 설계하다</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="api.js" defer></script>
   <script src="script.js" defer></script>
@@ -20,133 +23,209 @@
       <div class="wrap">
         <div class="front-meta">
           <p class="front-colophon">Value-Oriented Data Analysis · 대학생 AI·데이터 분석 연합 동아리</p>
-          <button
-            type="button"
-            id="secret-quiz-trigger"
-            class="seal-button"
-            aria-label="VODA 기록 인장"
-            title="톡, 톡…"
-          ><span aria-hidden="true">VODA · 記</span></button>
+          <time id="front-date" class="front-date"></time>
         </div>
 
-        <div class="front-grid">
-          <div class="front-lead">
-            <h1 id="home-title">오늘을 분석하고,<br>내일을 설계하다</h1>
-            <p class="front-dek">
-              다양한 전공의 대학생이 모여 AI·데이터 분석으로 사회적 가치를 탐구합니다.
+        <div class="front-lead">
+          <h1 id="home-title">오늘을 분석하고,<br>내일을 설계하다</h1>
+          <p class="front-dek">
+            다양한 전공의 대학생이 모여 AI·데이터 분석으로 사회적 가치를 탐구합니다.
+          </p>
+        </div>
+
+        <article class="front-feature" aria-labelledby="feature-title">
+          <div class="front-feature-copy">
+            <p class="front-feature-kind"><span class="section-mark" aria-hidden="true">하나</span>주요 연구 자료</p>
+            <h2 id="feature-title">독립운동가 관계망과 안동 독립운동 연구 보고서</h2>
+            <p class="front-feature-summary">
+              독립운동의 역사를 인물·단체·사건의 연결로 살펴보는 관계망 시각화와,
+              안동 내앞마을·풍산 일대 사회주의 계열 독립운동의 재조명 및 서훈 과제를
+              정리한 연구 보고서를 공개하고 있습니다.
             </p>
 
-            <article class="front-feature" aria-labelledby="feature-title">
-              <p class="front-feature-kind">주요 연구 자료</p>
-              <h2 id="feature-title">독립운동가 관계망과 안동 독립운동 연구 보고서</h2>
-              <p class="front-feature-summary">
-                독립운동의 역사를 인물·단체·사건의 연결로 살펴보는 관계망 시각화와,
-                안동 내앞마을·풍산 일대 사회주의 계열 독립운동의 재조명 및 서훈 과제를
-                정리한 연구 보고서를 공개하고 있습니다.
-              </p>
-
-              <dl class="front-facts" aria-label="독립운동가 관계망 수록 규모">
-                <div class="front-fact">
-                  <dt>인물</dt>
-                  <dd>208명</dd>
-                </div>
-                <div class="front-fact">
-                  <dt>단체</dt>
-                  <dd>55개</dd>
-                </div>
-                <div class="front-fact">
-                  <dt>사건</dt>
-                  <dd>50개</dd>
-                </div>
-                <div class="front-fact">
-                  <dt>관계</dt>
-                  <dd>492건</dd>
-                </div>
-              </dl>
-
-              <div class="front-links">
-                <a class="button-primary" href="analysis/">관계망 탐색하기 <span aria-hidden="true">→</span></a>
-                <a class="inline-link" href="analysis/reports/andong/">안동 연구 보고서 읽기 <span aria-hidden="true">→</span></a>
-                <a class="inline-link" href="projects">프로젝트 전체 <span aria-hidden="true">→</span></a>
+            <dl class="front-facts" aria-label="독립운동가 관계망 수록 규모">
+              <div class="front-fact">
+                <dt>인물</dt>
+                <dd>208명</dd>
               </div>
-            </article>
+              <div class="front-fact">
+                <dt>단체</dt>
+                <dd>55개</dd>
+              </div>
+              <div class="front-fact">
+                <dt>사건</dt>
+                <dd>50개</dd>
+              </div>
+              <div class="front-fact">
+                <dt>관계</dt>
+                <dd>492건<sup class="note-ref"><span class="sr-only">주석 </span>1</sup></dd>
+              </div>
+            </dl>
+
+            <div class="front-links">
+              <a class="button-primary" href="analysis/">관계망 탐색하기 <span aria-hidden="true">→</span></a>
+              <a class="inline-link" href="analysis/reports/andong/">안동 연구 보고서 읽기 <span aria-hidden="true">→</span></a>
+              <a class="inline-link" href="projects">프로젝트 전체 <span aria-hidden="true">→</span></a>
+            </div>
           </div>
 
-          <section class="home-notices" id="home-notices" aria-labelledby="home-notices-title">
-            <div class="home-notice-head">
-              <h2 id="home-notices-title">소식</h2>
-              <a class="home-more" href="board">더보기 <span aria-hidden="true">→</span></a>
-            </div>
+          <div class="front-figure">
+            <!-- Rows are copied verbatim from analysis/index.html (const DATA.edges);
+                 do not add rows that are not in that data. -->
+            <figure class="slip" aria-labelledby="slip-caption">
+              <button
+                type="button"
+                id="secret-quiz-trigger"
+                class="seal-button"
+                aria-label="VODA 기록 인장"
+                title="톡, 톡…"
+              ><span aria-hidden="true">記</span></button>
 
-            <div class="home-notice-top">
-              <div class="tabs" role="group" aria-label="공지 분류">
-                <button
-                  type="button"
-                  class="tab active"
-                  data-category="all"
-                  aria-pressed="true"
-                >전체</button>
+              <p class="slip-head">관계망에서 옮겨 적은 연결 다섯 건</p>
 
-                <button
-                  type="button"
-                  class="tab"
-                  data-category="notice"
-                  aria-pressed="false"
-                >공지</button>
+              <div class="slip-plot">
+                <div class="slip-axis" aria-hidden="true">
+                  <span style="--at:1895">1895</span>
+                  <span style="--at:1905">1905</span>
+                  <span style="--at:1915">1915</span>
+                  <span style="--at:1925">1925</span>
+                  <span style="--at:1935">1935</span>
+                  <span style="--at:1945">1945</span>
+                </div>
 
-                <button
-                  type="button"
-                  class="tab"
-                  data-category="activity"
-                  aria-pressed="false"
-                >활동</button>
-
-                <button
-                  type="button"
-                  class="tab"
-                  data-category="recruit"
-                  aria-pressed="false"
-                >모집</button>
+                <ol class="slip-rows">
+                  <li class="slip-row" style="--from:1911;--to:1914">
+                    <p class="slip-line">
+                      <span class="slip-id">E0409</span>
+                      <span class="slip-pair"><b>김대락</b><i>교류</i><b>이상룡</b></span>
+                      <span class="slip-years">1911–1914</span>
+                    </p>
+                    <span class="slip-bar" aria-hidden="true"></span>
+                  </li>
+                  <li class="slip-row" style="--from:1911;--to:1920">
+                    <p class="slip-line">
+                      <span class="slip-id">E0053</span>
+                      <span class="slip-pair"><b>이상룡</b><i>소속·창립</i><b>신흥무관학교</b></span>
+                      <span class="slip-years">1911–1920</span>
+                    </p>
+                    <span class="slip-bar" aria-hidden="true"></span>
+                  </li>
+                  <li class="slip-row" style="--from:1919;--to:1924">
+                    <p class="slip-line">
+                      <span class="slip-id">E0057</span>
+                      <span class="slip-pair"><b>김동삼</b><i>소속·간부</i><b>서로군정서</b></span>
+                      <span class="slip-years">1919–1924</span>
+                    </p>
+                    <span class="slip-bar" aria-hidden="true"></span>
+                  </li>
+                  <li class="slip-row" style="--from:1926;--to:1926">
+                    <p class="slip-line">
+                      <span class="slip-id">E0223</span>
+                      <span class="slip-pair"><b>권오설</b><i>사건·기획</i><b>6·10 만세운동</b></span>
+                      <span class="slip-years">1926</span>
+                    </p>
+                    <span class="slip-bar" aria-hidden="true"></span>
+                  </li>
+                  <li class="slip-row" style="--from:1932;--to:1933">
+                    <p class="slip-line">
+                      <span class="slip-id">E0274</span>
+                      <span class="slip-pair"><b>이육사</b><i>소속·단원</i><b>의열단</b></span>
+                      <span class="slip-years">1932–1933</span>
+                    </p>
+                    <span class="slip-bar" aria-hidden="true"></span>
+                  </li>
+                </ol>
               </div>
-            </div>
 
-            <ul id="home-posts" class="post-list"></ul>
-          </section>
-        </div>
+              <figcaption id="slip-caption" class="slip-caption">
+                관계망 데이터에 출생지가 경북 안동으로 적힌 인물의 관계입니다.
+                앞의 번호는 데이터의 관계 번호, 막대는 관계가 이어진 기간입니다.
+              </figcaption>
+            </figure>
+
+            <p class="footnote" id="note-network">
+              <span class="footnote-mark" aria-hidden="true">1</span>
+              관계마다 근거 사료와 확신도를 함께 적어 두었습니다.
+              위 다섯 건의 근거는 독립운동인명사전(독립기념관)과 한국민족문화대백과사전입니다.
+            </p>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="home-directory" aria-labelledby="directory-title">
-      <div class="wrap directory-grid">
-        <div class="directory-intro">
-          <h2 id="directory-title">배움에서 현장으로</h2>
+    <section class="home-lower">
+      <div class="wrap home-lower-grid">
+        <section class="home-notices" id="home-notices" aria-labelledby="home-notices-title">
+          <div class="home-notice-head">
+            <h2 id="home-notices-title"><span class="section-mark" aria-hidden="true">둘</span>소식</h2>
+            <a class="home-more" href="board">더보기 <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="home-notice-top">
+            <div class="tabs" role="group" aria-label="공지 분류">
+              <button
+                type="button"
+                class="tab active"
+                data-category="all"
+                aria-pressed="true"
+              >전체</button>
+
+              <button
+                type="button"
+                class="tab"
+                data-category="notice"
+                aria-pressed="false"
+              >공지</button>
+
+              <button
+                type="button"
+                class="tab"
+                data-category="activity"
+                aria-pressed="false"
+              >활동</button>
+
+              <button
+                type="button"
+                class="tab"
+                data-category="recruit"
+                aria-pressed="false"
+              >모집</button>
+            </div>
+          </div>
+
+          <ul id="home-posts" class="post-list"></ul>
+        </section>
+
+        <section class="home-directory" aria-labelledby="directory-title">
+          <h2 id="directory-title"><span class="section-mark" aria-hidden="true">셋</span>배움에서 현장으로</h2>
           <p class="directory-note">
             스터디에서 익힌 데이터 분석과 윤리 논의를 공모전 프로젝트와 현장 탐구로 연결합니다.
           </p>
+
+          <dl class="directory-list">
+            <div class="directory-item">
+              <dt>지부별 스터디</dt>
+              <dd>AI·데이터 기술을 배우고 사회적 쟁점을 함께 토론합니다.</dd>
+            </div>
+            <div class="directory-item">
+              <dt>네트워킹</dt>
+              <dd>다른 지부와 만나 경험과 생각을 나눕니다.</dd>
+            </div>
+            <div class="directory-item">
+              <dt>공모전 TF</dt>
+              <dd>관심 주제로 팀을 구성해 공모전 프로젝트를 진행합니다.</dd>
+            </div>
+            <div class="directory-item">
+              <dt>핸즈 온 필드</dt>
+              <dd>현장을 직접 방문해 필요한 기술과 문제를 살펴봅니다.</dd>
+            </div>
+          </dl>
+
           <div class="directory-links">
             <a class="inline-link" href="about">동아리 소개 <span aria-hidden="true">→</span></a>
             <a class="inline-link" href="activities">활동 기록 <span aria-hidden="true">→</span></a>
           </div>
-        </div>
-
-        <dl class="directory-list">
-          <div class="directory-item">
-            <dt>지부별 스터디</dt>
-            <dd>AI·데이터 기술을 배우고 사회적 쟁점을 함께 토론합니다.</dd>
-          </div>
-          <div class="directory-item">
-            <dt>네트워킹</dt>
-            <dd>다른 지부와 만나 경험과 생각을 나눕니다.</dd>
-          </div>
-          <div class="directory-item">
-            <dt>공모전 TF</dt>
-            <dd>관심 주제로 팀을 구성해 공모전 프로젝트를 진행합니다.</dd>
-          </div>
-          <div class="directory-item">
-            <dt>핸즈 온 필드</dt>
-            <dd>현장을 직접 방문해 필요한 기술과 문제를 살펴봅니다.</dd>
-          </div>
-        </dl>
+        </section>
       </div>
     </section>
   </main>

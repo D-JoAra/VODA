@@ -7,6 +7,9 @@
 
   <title>About | VODA</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="api.js" defer></script>
   <script src="script.js" defer></script>
@@ -16,7 +19,7 @@
   <header id="site-header" class="site-header"></header>
 
   <main>
-    <section class="page-head" aria-labelledby="about-title">
+    <section class="page-head page-head--tall" aria-labelledby="about-title">
       <div class="wrap page-head-inner">
         <h1 id="about-title">데이터와 사람을 보다</h1>
         <p class="page-lead">
@@ -26,10 +29,10 @@
       </div>
     </section>
 
-    <section class="editorial-band" aria-labelledby="about-values-title">
-      <div class="wrap band-grid">
+    <section class="about-values" aria-labelledby="about-values-title">
+      <div class="wrap about-values-grid">
         <div class="band-heading">
-          <h2 id="about-values-title">우리가 중요하게<br>생각하는 것</h2>
+          <h2 id="about-values-title"><span class="section-mark" aria-hidden="true">하나</span>우리가 중요하게<br>생각하는 것</h2>
         </div>
 
         <ol class="ruled-list">
@@ -68,10 +71,18 @@
       </div>
     </section>
 
-    <section class="editorial-band" aria-labelledby="about-programs-title">
-      <div class="wrap band-grid">
-        <div class="band-heading">
-          <h2 id="about-programs-title">배움에서 현장으로</h2>
+    <!-- Pull quote repeats the club's own sentence from the second value above. -->
+    <aside class="pull-quote" aria-hidden="true">
+      <div class="wrap">
+        <p class="pull-quote-text">기술이 누구에게 도움이 되는지,<br>누구를 놓치고 있는지<br>함께 고민합니다.</p>
+        <p class="pull-quote-source">「모두를 위한 AI·데이터 분석」에서</p>
+      </div>
+    </aside>
+
+    <section class="about-programs" aria-labelledby="about-programs-title">
+      <div class="wrap">
+        <div class="about-programs-head">
+          <h2 id="about-programs-title"><span class="section-mark" aria-hidden="true">둘</span>배움에서 현장으로</h2>
           <a class="inline-link band-link" href="activities">
             활동 기록 보기 <span aria-hidden="true">→</span>
           </a>
@@ -101,12 +112,9 @@
       </div>
     </section>
 
-    <section class="editorial-band about-union-band" aria-label="함께하는 연대체">
-      <div class="wrap band-grid">
-        <div class="band-heading">
-          <h2 class="band-minor-title">함께하는 연대체</h2>
-        </div>
-
+    <section class="about-union-band" aria-label="함께하는 연대체">
+      <div class="wrap about-union-inner">
+        <h2 class="band-minor-title">함께하는 연대체</h2>
         <p class="about-union-copy">
           VODA는 <strong>대학문화유니온</strong>과 함께합니다.
         </p>
