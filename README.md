@@ -291,7 +291,7 @@ curl -fsS http://127.0.0.1:8000/api/health
 | `images/` | 사이트 기본 이미지 (WebP) |
 | `deploy/enable-server.sh` | Ubuntu 서버용 systemd + 백업 타이머 + Caddy HTTPS 설정 스크립트 |
 | `tests/` | pytest API 테스트, Playwright 브라우저 검사 |
-| `docs/` | 수동 점검표, 이미지 생성 기록, 미니게임 출처 |
+| `docs/` | 수동 점검표, 미니게임 출처 |
 | `AGENTS.md` | AI 에이전트 작업 규칙 (Claude Code는 `CLAUDE.md`를 거쳐 읽음) |
 
 ### manage.py 명령
@@ -359,5 +359,5 @@ Windows는 `test.bat`을 더블클릭해도 됩니다. 테스트는 임시 DB만
 ### 참고
 
 - 작업 규칙: `AGENTS.md`. 변경 이력은 `git log`를 봅니다.
-- 미니게임 이미지·라이선스 출처: `docs/minigame-sources.md`, 활동 일러스트 생성 기록: `docs/image-generation.md`
+- 미니게임 이미지·라이선스 출처: `docs/minigame-sources.md`
 - 원본 프론트엔드: [minzi0/VODA](https://github.com/minzi0/VODA)
