@@ -3,7 +3,7 @@
 /* ==================================================
    01. Design Tokens & Base
    VODA visitor pages are set like the club's own
-   research file: a serif display face (Gowun Batang,
+   research file: a gothic display face (IBM Plex Sans KR,
    loaded by <link> in each page) over Pretendard body,
    marginal notes, footnotes, and one stamp-ink accent.
    Admin pages use admin.css separately.
@@ -29,7 +29,7 @@
      and footnote marks; never for links or buttons. */
   --stamp: #a8321a;
 
-  --display: "Gowun Batang", "Nanum Myeongjo", AppleMyungjo, Batang, serif;
+  --display: "IBM Plex Sans KR", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --body: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 

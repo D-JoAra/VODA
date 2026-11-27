@@ -157,7 +157,7 @@
             </a>
             <span class="footer-note">Value-Oriented Data Analysis · 대학문화유니온과 함께합니다</span>
           </div>
-          <p class="footer-colophon">제목은 고운바탕, 본문은 Pretendard로 짰습니다.</p>
+          <p class="footer-colophon">제목은 IBM Plex Sans KR, 본문은 Pretendard로 짰습니다.</p>
           <div class="footer-links">
             <a href="https://www.instagram.com/voda_data_ai" target="_blank" rel="noopener noreferrer">인스타그램</a>
             <a href="admin">관리자</a>
