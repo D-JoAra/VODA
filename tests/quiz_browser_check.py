@@ -1,5 +1,6 @@
 """Optional Chrome check: isolated DB, no production accounts or content."""
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
@@ -53,7 +54,8 @@ def main():
                     buttons = page.locator('.choice')
                     # One wrong answer followed by two correct answers.
                     choice = next(x for x in buttons.all_text_contents() if x != correct) if i==0 else correct
-                    buttons.filter(has_text=choice).click()
+                    # Exact match: "이상" is a substring of "이상화", so has_text could hit two choices.
+                    buttons.filter(has_text=re.compile("^" + re.escape(choice) + "$")).click()
                     expect(page.locator('#feedback')).to_be_visible()
                     assert all(b.is_disabled() for b in buttons.all())
                     page.locator('#next').click()
