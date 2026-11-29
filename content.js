@@ -192,6 +192,20 @@
     }
   }
 
+  const ANDONG_REPORT_PATH = "/analysis/reports/andong/";
+  const ANDONG_REPORT_DOCX = "/analysis/reports/andong/report.docx";
+
+  function isAndongReportLink(linkInfo) {
+    if (!linkInfo || linkInfo.external) return false;
+    try {
+      const parsed = new URL(linkInfo.href, window.location.origin);
+      const pathname = parsed.pathname.replace(/\/index\.html$/, "/");
+      return pathname === ANDONG_REPORT_PATH || pathname === "/analysis/reports/andong";
+    } catch {
+      return false;
+    }
+  }
+
   function initProjectsPage() {
     const root = document.getElementById("projects-page");
     if (!root) return;
@@ -204,6 +218,7 @@
       minigame: document.getElementById("panel-minigame")
     };
     const listContainer = document.getElementById("projects-list");
+    const reportSection = root.querySelector(".report-section");
     const analysisFrame = root.querySelector(".project-analysis-frame");
     const minigameFrame = document.getElementById("minigame-frame");
 
@@ -284,14 +299,18 @@
       try {
         const items = await window.VodaAPI.list("projects");
         if (!items || !items.length) {
+          if (reportSection) reportSection.hidden = false;
           renderState(listContainer, { type: "empty", message: "등록된 프로젝트가 없습니다." });
           return;
         }
         clear(listContainer);
         const list = el("div", { className: "project-list" });
+        let hasAndongReport = false;
         for (const item of items) {
           const photo = Array.isArray(item.photos) && item.photos.length ? item.photos[0] : null;
           const linkInfo = classifyLink(item.link);
+          const isAndongReport = isAndongReportLink(linkInfo);
+          if (isAndongReport) hasAndongReport = true;
 
           const bodyCol = el("div", { className: "project-body" });
           if (item.projectCategory) {
@@ -303,7 +322,21 @@
             el("h2", { className: "project-title", text: item.title || "" }),
             el("p", { className: "project-desc", text: item.description || "" })
           );
-          if (linkInfo) {
+          if (isAndongReport) {
+            bodyCol.append(el("div", { className: "btn-row" },
+              el("a", {
+                href: linkInfo.href,
+                className: "btn btn-primary",
+                text: "보고서 읽기"
+              }),
+              el("a", {
+                href: ANDONG_REPORT_DOCX,
+                className: "btn",
+                download: true,
+                text: "Word 다운로드"
+              })
+            ));
+          } else if (linkInfo) {
             const linkAttrs = {
               href: linkInfo.href,
               className: "managed-project-link",
@@ -331,8 +364,10 @@
 
           list.append(entry);
         }
+        if (reportSection) reportSection.hidden = hasAndongReport;
         listContainer.append(list);
       } catch (error) {
+        if (reportSection) reportSection.hidden = false;
         renderState(listContainer, {
           type: "error",
           message: error.message || "프로젝트를 불러오지 못했습니다.",
