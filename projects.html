@@ -3,84 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
-
   <title>Projects | VODA</title>
-
-  <link rel="stylesheet" href="style.css">
-  <script src="api.js" defer></script>
-  <script src="script.js" defer></script>
-  <script src="content.js" defer></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/api.js" defer></script>
+  <script src="/script.js" defer></script>
+  <script src="/content.js" defer></script>
 </head>
+<body data-page="projects">
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+  <header id="site-header"></header>
 
-<body class="projects-page">
-  <header id="site-header" class="site-header"></header>
-
-  <main>
-    <!-- 얇은 상단 배너 -->
-    <section class="projects-banner">
-      <div class="wrap">
-        <h1>Projects</h1>
-      </div>
-    </section>
-
-    <div class="wrap projects-content">
-
-      <!-- 페이지 내부 탭 -->
-      <div class="projects-tabs" aria-label="프로젝트 메뉴">
-        <button
-          type="button"
-          class="projects-tab active"
-          data-project-tab="list"
-        >
-          프로젝트
-        </button>
-
-        <button
-          type="button"
-          class="projects-tab"
-          data-project-tab="analysis"
-        >
-          독립운동가 관계망
-        </button>
-        <button type="button" class="projects-tab" data-project-tab="minigame">미니게임</button>
+  <main id="main-content" class="site-main">
+    <div class="container">
+      <div class="page-header">
+        <p class="page-kicker">Projects</p>
+        <h1 class="page-title">프로젝트</h1>
       </div>
 
-      <!-- 프로젝트 목록 -->
-      <section
-        data-project-panel="list"
-        aria-label="프로젝트 목록"
-      >
-        <div class="projects-grid" id="managed-projects"></div>
-        <article class="project-report-card">
-          <span class="project-category">연구 보고서</span>
-          <h2>안동 내앞마을 및 풍산 일대 사회주의 계열 독립운동의 재조명과 서훈 과제</h2>
-          <p>혁신 유림과 독립운동 노선의 변화, 신간회 안동지회, 독립운동가의 서훈 과제를 살펴본 보고서입니다.</p>
-          <div class="project-report-links">
-            <a href="/analysis/reports/andong/">보고서 읽기 →</a>
-            <a href="/analysis/reports/andong/report.docx" download>Word 다운로드</a>
-          </div>
-        </article>
+      <div id="projects-page">
+        <div class="tab-list" role="tablist" aria-label="프로젝트 보기 전환">
+          <button type="button" id="tab-list" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-list" data-project-tab="list">프로젝트</button>
+          <button type="button" id="tab-analysis" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-analysis" tabindex="-1" data-project-tab="analysis">독립운동가 관계망</button>
+          <button type="button" id="tab-minigame" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-minigame" tabindex="-1" data-project-tab="minigame">미니게임</button>
+        </div>
+
+        <section id="panel-list" role="tabpanel" aria-labelledby="tab-list">
+          <div id="projects-list"></div>
+
+          <section class="report-section" aria-labelledby="andong-report-heading">
+            <p class="page-kicker">연구 보고서</p>
+            <h2 id="andong-report-heading" class="report-title">
+              안동 내앞마을 및 풍산 일대 사회주의 계열 독립운동의 재조명과 서훈 과제
+            </h2>
+            <p class="report-desc">
+              혁신 유림과 독립운동 노선의 변화, 신간회 안동지회, 독립운동가의 서훈 과제를 살펴본 보고서입니다.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="/analysis/reports/andong/">보고서 읽기</a>
+              <a class="btn" href="/analysis/reports/andong/report.docx" download>Word 다운로드</a>
+            </div>
+          </section>
         </section>
 
-      <!-- 독립유공자 분석 탭 -->
-      <section
-        data-project-panel="analysis"
-        aria-label="독립운동가 관계망"
-        hidden
-      >
-        <p class="project-analysis-actions"><a href="analysis/" target="_blank" rel="noopener noreferrer">관계망을 새 탭에서 크게 보기 ↗</a></p>
-        <iframe class="project-analysis-frame" src="analysis/"
-          title="독립운동가 관계망" sandbox="allow-scripts allow-downloads" loading="lazy"></iframe>
-      </section>
+        <section id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+          <div class="embed-header">
+            <h2 class="embed-title">독립운동가 관계망</h2>
+            <a class="text-link" href="/analysis/" target="_blank" rel="noopener noreferrer">관계망을 새 탭에서 크게 보기</a>
+          </div>
+          <iframe class="project-analysis-frame" title="독립운동가 관계망" sandbox="allow-scripts allow-downloads"></iframe>
+        </section>
 
-      <section data-project-panel="minigame" aria-label="미니게임" hidden>
-        <p class="project-analysis-actions"><a href="/analysis/minigame/" target="_blank" rel="noopener noreferrer">미니게임을 새 탭에서 크게 보기 ↗</a></p>
-        <iframe id="minigame-frame" data-src="/analysis/minigame/" title="광복을 향해 미니게임" sandbox="allow-scripts" style="width:100%;height:1100px;border:0;border-radius:16px;"></iframe>
-      </section>
+        <section id="panel-minigame" role="tabpanel" aria-labelledby="tab-minigame" hidden>
+          <div class="embed-header">
+            <h2 class="embed-title">미니게임</h2>
+            <a class="text-link" href="/analysis/minigame/" target="_blank" rel="noopener noreferrer">미니게임을 새 탭에서 크게 보기</a>
+          </div>
+          <iframe id="minigame-frame" class="project-minigame-frame" title="독립운동가 미니게임"></iframe>
+        </section>
+      </div>
     </div>
   </main>
 
-  <footer id="site-footer" class="site-footer"></footer>
+  <footer id="site-footer"></footer>
 </body>
 </html>

@@ -1,415 +1,352 @@
+/* Activities list + accessible photo slider, and Projects tabs + list + embeds. */
 (() => {
   "use strict";
 
-  /* ==================================================
-     01. 표시 영역
-  ================================================== */
-
-  const projectsRoot = document.querySelector("#managed-projects");
-  const activitiesRoot = document.querySelector("#managed-activities");
-
-  // 프로젝트·활동 표시 영역이 없는 페이지에서는 실행하지 않습니다.
-  if (!projectsRoot && !activitiesRoot) return;
-
-  /* ==================================================
-     02. 공통 화면 요소
-     등록한 글은 HTML로 해석하지 않고 일반 글자로 표시합니다.
-  ================================================== */
-
-  function makeElement(tag, className = "", text) {
-    const node = document.createElement(tag);
-
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-
-    return node;
+  function ui() {
+    return window.VodaUI;
   }
 
-  function showMessage(root, text, isError = false) {
-    const message = makeElement("p", "managed-empty", text);
+  /* ---------------------------------------------------------------- Activities */
 
-    message.setAttribute("role", isError ? "alert" : "status");
-    root.replaceChildren(message);
-  }
+  function createPhotoSlider(title, photos) {
+    const { el } = ui();
+    let index = 0;
 
-  function validPhotos(item) {
-    if (!Array.isArray(item.photos)) return [];
+    const stage = el("div", { className: "activity-stage" });
+    const slides = photos.map((photo, i) => {
+      const img = el("img", {
+        src: photo.url,
+        alt: `${title} 사진 ${i + 1}/${photos.length}`,
+        loading: i === 0 ? "eager" : "lazy"
+      });
+      const slide = el("figure", { className: "activity-slide", hidden: i !== 0 }, img);
+      stage.append(slide);
+      return slide;
+    });
 
-    return item.photos.filter(
-      photo => photo && typeof photo.url === "string" && photo.url.startsWith("/media/")
-    );
-  }
+    const slider = el("div", {
+      className: "activity-slider",
+      role: "region",
+      "aria-roledescription": "carousel",
+      "aria-label": `${title} 사진`,
+      tabindex: "0"
+    }, stage);
 
-  /* ==================================================
-     04. 사진 표시
-     사진 파일이 깨진 경우 안내 문구로 대체합니다.
-  ================================================== */
+    if (photos.length <= 1) return slider;
 
-  function makePhoto(photo, description, onError) {
-    const img = document.createElement("img");
-    img.alt = description;
-    img.loading = "lazy";
-    img.decoding = "async";
+    const counter = el("span", {
+      className: "slider-counter",
+      "aria-live": "polite",
+      text: `1 / ${photos.length}`
+    });
 
-    img.addEventListener("error", onError, { once: true });
-    img.src = photo.url;
-
-    return img;
-  }
-
-  function makeActivityPlaceholder(text) {
-    const placeholder = makeElement(
-      "div",
-      "activity-photo-placeholder"
-    );
-
-    const icon = makeElement("span", "", "▧");
-    icon.setAttribute("aria-hidden", "true");
-
-    placeholder.append(
-      icon,
-      makeElement("p", "", text)
-    );
-
-    return placeholder;
-  }
-
-  /* ==================================================
-     05. 프로젝트 목록
-     글·대표 이미지·외부 링크를 표시합니다.
-  ================================================== */
-
-  function makeProjectLink(value) {
-    if (typeof value !== "string" || !value.trim()) return null;
-
-    try {
-      // Relative values such as /analysis/ resolve against this site.
-      const url = new URL(value, location.origin);
-
-      // 일반 웹 주소만 외부 링크로 허용합니다.
-      if (!["http:", "https:"].includes(url.protocol)) return null;
-
-      const external = url.origin !== location.origin;
-      const link = makeElement("a", "managed-project-link", "프로젝트 보기");
-      link.href = url.href;
-      if (external) {
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.setAttribute("aria-label", "프로젝트 보기, 새 탭에서 열기");
-        const mark = makeElement("span", "", " ↗");
-        mark.setAttribute("aria-hidden", "true");
-        link.append(mark);
+    function show(nextIndex) {
+      index = ((nextIndex % photos.length) + photos.length) % photos.length;
+      for (let i = 0; i < slides.length; i += 1) {
+        slides[i].hidden = i !== index;
       }
+      counter.textContent = `${index + 1} / ${photos.length}`;
+    }
 
-      return link;
+    const prevBtn = el("button", {
+      type: "button",
+      className: "slider-btn activity-prev",
+      "aria-label": "이전 사진",
+      text: "이전",
+      onClick: () => show(index - 1)
+    });
+
+    const nextBtn = el("button", {
+      type: "button",
+      className: "slider-btn activity-next",
+      "aria-label": "다음 사진",
+      text: "다음",
+      onClick: () => show(index + 1)
+    });
+
+    slider.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        show(index - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        show(index + 1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        show(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        show(photos.length - 1);
+      }
+    });
+
+    let touchStartX = null;
+    let touchStartY = null;
+
+    stage.addEventListener("touchstart", event => {
+      if (event.touches.length !== 1) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    }, { passive: true });
+
+    stage.addEventListener("touchend", event => {
+      if (touchStartX === null || !event.changedTouches.length) return;
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        show(dx < 0 ? index + 1 : index - 1);
+      }
+    }, { passive: true });
+
+    const bar = el("div", { className: "slider-bar" },
+      el("div", { className: "slider-controls" }, prevBtn, nextBtn),
+      counter
+    );
+    slider.append(bar);
+    return slider;
+  }
+
+  function highlightHashTarget() {
+    const hash = window.location.hash;
+    for (const prev of document.querySelectorAll(".activity-row.is-targeted")) {
+      prev.classList.remove("is-targeted");
+    }
+    if (!hash || hash.length <= 1) return;
+    let id;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      id = hash.slice(1);
+    }
+    const target = document.getElementById(id);
+    if (!target || !target.classList.contains("activity-row")) return;
+    target.classList.add("is-targeted");
+    target.scrollIntoView({ block: "start" });
+  }
+
+  function initActivitiesPage() {
+    const container = document.getElementById("activities-list");
+    if (!container) return;
+    const { el, clear, formatDate, renderState } = ui();
+
+    async function load() {
+      renderState(container, { type: "loading", message: "활동 기록을 불러오는 중입니다..." });
+      try {
+        const items = await window.VodaAPI.list("activities");
+        if (!items || !items.length) {
+          renderState(container, { type: "empty", message: "등록된 활동이 없습니다." });
+          return;
+        }
+        clear(container);
+        const list = el("div", { className: "activity-list" });
+        for (const item of items) {
+          const title = item.title || "";
+          const article = el("article", {
+            className: "activity-row",
+            id: `activity-${item.id}`
+          },
+            el("p", { className: "activity-meta", text: formatDate(item.createdAt) }),
+            el("h2", { className: "activity-title", text: title }),
+            el("div", { className: "activity-copy", text: item.description || "" })
+          );
+          const photos = Array.isArray(item.photos) ? item.photos.slice(0, 20) : [];
+          if (photos.length) {
+            article.append(createPhotoSlider(title, photos));
+          }
+          list.append(article);
+        }
+        container.append(list);
+        highlightHashTarget();
+      } catch (error) {
+        renderState(container, {
+          type: "error",
+          message: error.message || "활동 기록을 불러오지 못했습니다.",
+          onRetry: load
+        });
+      }
+    }
+
+    window.addEventListener("hashchange", highlightHashTarget);
+    load();
+  }
+
+  /* ---------------------------------------------------------------- Projects */
+
+  function classifyLink(rawLink) {
+    const link = String(rawLink || "").trim();
+    if (!link) return null;
+    if (link.startsWith("/") && !link.startsWith("//") && !link.includes("\\")) {
+      return { href: link, external: false };
+    }
+    try {
+      const parsed = new URL(link, window.location.origin);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+      return {
+        href: parsed.href,
+        external: parsed.origin !== window.location.origin
+      };
     } catch {
       return null;
     }
   }
 
-  function renderProjects(items) {
-    if (items.length === 0) {
-      showMessage(projectsRoot, "등록된 프로젝트가 없습니다.");
-      return;
-    }
-
-    const fragment = document.createDocumentFragment();
-
-    for (const item of items) {
-      const article = makeElement("article", "project-entry");
-      const copy = makeElement("div", "project-entry-copy");
-      const image = makeElement("div", "project-entry-image");
-
-      if (item.projectCategory) {
-        copy.append(
-          makeElement("span", "project-category", item.projectCategory)
-        );
-      }
-
-      copy.append(
-        makeElement("h2", "", item.title),
-        makeElement("p", "", item.description || "")
-      );
-
-      const link = makeProjectLink(item.link);
-      if (link) copy.append(link);
-
-      const photo = validPhotos(item)[0];
-
-      if (photo) {
-        image.append(
-          makePhoto(
-            photo,
-            `${item.title} 대표 이미지`,
-            () => {
-              image.replaceChildren(
-                makeElement("span", "", "이미지를 표시할 수 없습니다.")
-              );
-            }
-          )
-        );
-      } else {
-        image.append(
-          makeElement("span", "", "등록된 이미지가 없습니다.")
-        );
-      }
-
-      article.append(copy, image);
-      fragment.append(article);
-    }
-
-    projectsRoot.replaceChildren(fragment);
-  }
-
-  /* ==================================================
-     06. 활동 사진 슬라이더
-     화살표·위치 표시 버튼·키보드·좌우 밀기를 지원합니다.
-     각 활동의 사진은 독립적으로 이동합니다.
-  ================================================== */
-
-  function createSlider(item) {
-    const slider = makeElement("div", "activity-slider");
-    const photoArea = makeElement("div", "activity-slides");
-    const dotsArea = makeElement("div", "activity-dots");
-    const status = makeElement("p", "activity-status sr-only");
-
-    const photos = validPhotos(item);
-    const slides = [];
-    const dots = [];
-
-    let current = 0;
-    let touchStart = null;
-
-    slider.setAttribute("role", "region");
-    slider.setAttribute("aria-roledescription", "사진 슬라이더");
-    slider.setAttribute("aria-label", `${item.title} 사진`);
-
-    dotsArea.setAttribute("role", "group");
-    dotsArea.setAttribute("aria-label", "사진 선택");
-
-    status.setAttribute("role", "status");
-    status.setAttribute("aria-live", "polite");
-    status.setAttribute("aria-atomic", "true");
-
-    // 사진이 없을 때도 기존 사진 영역의 크기를 유지합니다.
-    if (photos.length === 0) {
-      const slide = makeElement("div", "activity-slide");
-
-      slide.append(
-        makeActivityPlaceholder("등록된 사진이 없습니다.")
-      );
-
-      photoArea.append(slide);
-      slides.push(slide);
-    } else {
-      photos.forEach((photo, index) => {
-        const slide = makeElement("div", "activity-slide");
-
-        slide.hidden = index !== 0;
-        slide.setAttribute("role", "group");
-        slide.setAttribute(
-          "aria-label",
-          `전체 ${photos.length}장 중 ${index + 1}번째 사진`
-        );
-
-        slide.append(
-          makePhoto(
-            photo,
-            `${item.title} 사진 ${index + 1}`,
-            () => {
-              slide.replaceChildren(
-                makeActivityPlaceholder("사진을 표시할 수 없습니다.")
-              );
-            }
-          )
-        );
-
-        photoArea.append(slide);
-        slides.push(slide);
-      });
-    }
-
-    const previous = makeElement(
-      "button",
-      "activity-arrow activity-prev",
-      "‹"
-    );
-
-    const next = makeElement(
-      "button",
-      "activity-arrow activity-next",
-      "›"
-    );
-
-    previous.type = next.type = "button";
-    previous.setAttribute("aria-label", "이전 사진");
-    next.setAttribute("aria-label", "다음 사진");
-
-    function show(index) {
-      current = (index + slides.length) % slides.length;
-
-      slides.forEach((slide, number) => {
-        slide.hidden = number !== current;
-      });
-
-      dots.forEach((dot, number) => {
-        const selected = number === current;
-
-        dot.classList.toggle("active", selected);
-        dot.setAttribute("aria-pressed", String(selected));
-      });
-
-      status.textContent = photos.length > 0
-        ? `전체 ${photos.length}장 중 ${current + 1}번째 사진`
-        : "등록된 사진이 없습니다.";
-    }
-
-    // 사진이 두 장 이상일 때만 위치 선택 버튼을 만듭니다.
-    if (photos.length > 1) {
-      photos.forEach((photo, index) => {
-        const dot = makeElement("button", "activity-dot");
-
-        dot.type = "button";
-        dot.setAttribute("aria-label", `${index + 1}번째 사진 보기`);
-        dot.addEventListener("click", () => show(index));
-
-        dots.push(dot);
-        dotsArea.append(dot);
-      });
-    }
-
-    previous.hidden = next.hidden = photos.length <= 1;
-
-    // 점 영역 높이는 CSS에서 유지해서 사진과 글 정렬을 맞춥니다.
-    slider.append(photoArea, previous, next, dotsArea, status);
-
-    previous.addEventListener("click", () => show(current - 1));
-    next.addEventListener("click", () => show(current + 1));
-
-    slider.addEventListener("keydown", event => {
-      if (photos.length <= 1) return;
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        show(current - 1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        show(current + 1);
-      }
-    });
-
-    // 모바일에서 세로 스크롤과 구분해 좌우 밀기를 처리합니다.
-    photoArea.addEventListener("touchstart", event => {
-      touchStart = event.touches.length === 1
-        ? {
-            x: event.touches[0].clientX,
-            y: event.touches[0].clientY
-          }
-        : null;
-    }, { passive: true });
-
-    photoArea.addEventListener("touchmove", event => {
-      if (event.touches.length !== 1) touchStart = null;
-    }, { passive: true });
-
-    photoArea.addEventListener("touchend", event => {
-      const start = touchStart;
-      touchStart = null;
-
-      if (!start || photos.length <= 1) return;
-
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-
-      const distanceX = touch.clientX - start.x;
-      const distanceY = touch.clientY - start.y;
-
-      if (
-        Math.abs(distanceX) > 50 &&
-        Math.abs(distanceX) > Math.abs(distanceY)
-      ) {
-        show(current + (distanceX < 0 ? 1 : -1));
-      }
-    }, { passive: true });
-
-    photoArea.addEventListener("touchcancel", () => {
-      touchStart = null;
-    }, { passive: true });
-
-    show(0);
-    return slider;
-  }
-
-  /* ==================================================
-     07. 활동 목록
-     모든 활동에 같은 사진·설명 배치를 적용합니다.
-  ================================================== */
-
-  function renderActivities(items) {
-    if (items.length === 0) {
-      showMessage(activitiesRoot, "등록된 활동이 없습니다.");
-      return;
-    }
-
-    const fragment = document.createDocumentFragment();
-
-    for (const item of items) {
-      const article = makeElement("article", "activity-row");
-      article.id = `activity-${item.id}`;
-      const copy = makeElement("div", "activity-copy");
-
-      copy.append(
-        makeElement("h2", "", item.title),
-        makeElement("p", "", item.description || "")
-      );
-
-      article.append(createSlider(item), copy);
-      fragment.append(article);
-    }
-
-    activitiesRoot.replaceChildren(fragment);
-    function scrollToActivity() {
-      let id = location.hash.slice(1);
-      if (!id.startsWith('activity-')) return;
-      try {
-        id = decodeURIComponent(id);
-      } catch {
-        return;  // malformed hash: ignore instead of breaking the list
-      }
-      const target = document.getElementById(id);
-      if (target && activitiesRoot.contains(target)) target.scrollIntoView({block: 'start'});
-    }
-    scrollToActivity();
-    window.addEventListener('hashchange', scrollToActivity);
-  }
-
-  /* ==================================================
-     08. 불러오기와 초기 실행
-     각 목록의 오류는 해당 표시 영역에서 안내합니다.
-  ================================================== */
-
-  async function loadSection(root, storeName, render) {
+  function initProjectsPage() {
+    const root = document.getElementById("projects-page");
     if (!root) return;
+    const { el, clear, renderState } = ui();
 
-    root.setAttribute("aria-busy", "true");
-    showMessage(root, "불러오는 중입니다.");
+    const tabs = Array.from(root.querySelectorAll("[data-project-tab]"));
+    const panels = {
+      list: document.getElementById("panel-list"),
+      analysis: document.getElementById("panel-analysis"),
+      minigame: document.getElementById("panel-minigame")
+    };
+    const listContainer = document.getElementById("projects-list");
+    const analysisFrame = root.querySelector(".project-analysis-frame");
+    const minigameFrame = document.getElementById("minigame-frame");
 
-    try {
-      const items = await VodaAPI.list(storeName);
-      render(items);
-    } catch (error) {
-      console.error(`[VODA] ${storeName} 목록 읽기 실패`, error);
+    let activeTab = "list";
 
-      showMessage(
-        root,
-        "내용을 불러오지 못했습니다. 새로고침 후 다시 확인해주세요.",
-        true
-      );
-    } finally {
-      root.setAttribute("aria-busy", "false");
+    function notifyMinigameVisibility() {
+      if (!minigameFrame || !minigameFrame.getAttribute("src") || !minigameFrame.contentWindow) return;
+      const visible = activeTab === "minigame" && !document.hidden;
+      const payload = { type: "voda-game-visibility", visible };
+      try {
+        const FrameMessageEvent = minigameFrame.contentWindow.MessageEvent || MessageEvent;
+        minigameFrame.contentWindow.dispatchEvent(new FrameMessageEvent("message", {
+          data: payload,
+          origin: window.location.origin,
+          source: window
+        }));
+      } catch {
+        minigameFrame.contentWindow.postMessage(payload, window.location.origin);
+      }
     }
+
+    function activateTab(name, moveFocus = false) {
+      if (!panels[name]) return;
+      activeTab = name;
+
+      for (const tab of tabs) {
+        const selected = tab.dataset.projectTab === name;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.setAttribute("tabindex", selected ? "0" : "-1");
+        if (selected && moveFocus) tab.focus();
+      }
+
+      for (const [key, panel] of Object.entries(panels)) {
+        if (panel) panel.hidden = key !== name;
+      }
+
+      if (name === "analysis" && analysisFrame && !analysisFrame.getAttribute("src")) {
+        analysisFrame.setAttribute("src", "/analysis/");
+      }
+
+      if (name === "minigame" && minigameFrame && !minigameFrame.getAttribute("src")) {
+        minigameFrame.setAttribute("src", "/analysis/minigame/");
+      }
+
+      notifyMinigameVisibility();
+    }
+
+    if (minigameFrame) {
+      minigameFrame.addEventListener("load", notifyMinigameVisibility);
+    }
+    document.addEventListener("visibilitychange", notifyMinigameVisibility);
+
+    for (let i = 0; i < tabs.length; i += 1) {
+      const tab = tabs[i];
+      tab.addEventListener("click", () => activateTab(tab.dataset.projectTab));
+      tab.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          const next = tabs[(i + 1) % tabs.length];
+          activateTab(next.dataset.projectTab, true);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          const prev = tabs[(i - 1 + tabs.length) % tabs.length];
+          activateTab(prev.dataset.projectTab, true);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          activateTab(tabs[0].dataset.projectTab, true);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          activateTab(tabs[tabs.length - 1].dataset.projectTab, true);
+        }
+      });
+    }
+
+    async function loadProjects() {
+      if (!listContainer) return;
+      renderState(listContainer, { type: "loading", message: "프로젝트를 불러오는 중입니다..." });
+      try {
+        const items = await window.VodaAPI.list("projects");
+        if (!items || !items.length) {
+          renderState(listContainer, { type: "empty", message: "등록된 프로젝트가 없습니다." });
+          return;
+        }
+        clear(listContainer);
+        const list = el("div", { className: "project-list" });
+        for (const item of items) {
+          const photo = Array.isArray(item.photos) && item.photos.length ? item.photos[0] : null;
+          const linkInfo = classifyLink(item.link);
+
+          const bodyCol = el("div", { className: "project-body" });
+          if (item.projectCategory) {
+            bodyCol.append(el("div", { className: "project-header" },
+              el("span", { className: "tag project-category", text: item.projectCategory })
+            ));
+          }
+          bodyCol.append(
+            el("h2", { className: "project-title", text: item.title || "" }),
+            el("p", { className: "project-desc", text: item.description || "" })
+          );
+          if (linkInfo) {
+            const linkAttrs = {
+              href: linkInfo.href,
+              className: "managed-project-link",
+              text: linkInfo.external ? "바로가기 (새 탭)" : "자세히 보기"
+            };
+            if (linkInfo.external) {
+              linkAttrs.target = "_blank";
+              linkAttrs.rel = "noopener noreferrer";
+            }
+            bodyCol.append(el("a", linkAttrs));
+          }
+
+          const entry = el("article", {
+            className: photo ? "project-entry has-photo" : "project-entry"
+          }, bodyCol);
+
+          if (photo) {
+            entry.append(el("img", {
+              src: photo.url,
+              alt: item.title || "프로젝트 대표 사진",
+              className: "project-photo",
+              loading: "lazy"
+            }));
+          }
+
+          list.append(entry);
+        }
+        listContainer.append(list);
+      } catch (error) {
+        renderState(listContainer, {
+          type: "error",
+          message: error.message || "프로젝트를 불러오지 못했습니다.",
+          onRetry: loadProjects
+        });
+      }
+    }
+
+    activateTab("list");
+    loadProjects();
   }
 
-  loadSection(projectsRoot, "projects", renderProjects);
-  loadSection(activitiesRoot, "activities", renderActivities);
+  document.addEventListener("DOMContentLoaded", () => {
+    initActivitiesPage();
+    initProjectsPage();
+  });
 })();

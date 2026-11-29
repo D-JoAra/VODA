@@ -3,116 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VODA | AI·데이터 분석 대학생 연합 동아리</title>
   <link rel="icon" href="data:,">
-
-  <title>VODA | 오늘을 분석하고, 내일을 설계하다</title>
-
-  <link rel="stylesheet" href="style.css">
-  <script src="api.js" defer></script>
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/api.js" defer></script>
+  <script src="/script.js" defer></script>
 </head>
+<body data-page="home">
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+  <header id="site-header"></header>
 
-<body class="home-page">
-  <header id="site-header" class="site-header"></header>
+  <main id="main-content" class="site-main">
+    <div class="container">
+      <section class="home-intro" aria-labelledby="home-title">
+        <h1 id="home-title" class="home-title">VODA</h1>
+        <p class="home-subtitle"><span id="secret-quiz-trigger">Value-Oriented Data Analysis</span></p>
+        <p class="home-summary">
+          VODA는 다양한 전공의 대학생이 모여 사회적 가치를 창출하는 AI·데이터 분석 대학생 연합 동아리입니다.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/projects">프로젝트 보기</a>
+          <a class="btn" href="/about">VODA 소개</a>
+        </div>
+      </section>
 
-  <main>
-    <section class="home-hero">
-      <div class="wrap home-hero-inner">
+      <section id="home-notices" class="section" aria-labelledby="home-notices-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="home-notices-heading" class="section-title">최근 소식</h2>
+            <p class="section-desc">VODA의 새로운 소식과 다양한 활동들을 확인해보세요.</p>
+          </div>
+          <a class="text-link home-more" href="/board">더보기</a>
+        </div>
 
-        <div class="home-copy">
-          <p class="home-kicker">
-            <span>VODA</span>
-            <i aria-hidden="true"></i>
-            <span>Value-Oriented<br>Data Analysis</span>
-          </p>
-
-          <h1>
-            오늘을 분석하고,<br>
-            <em>내일을 설계하다</em>
-          </h1>
-
-          <p class="home-description">데이터와 사람을 보다</p>
-
-          <div class="home-actions">
-            <a class="home-primary" href="projects">
-              프로젝트 보기 <span>→</span>
-            </a>
-
-            <a class="home-secondary" href="about">
-              VODA 소개 <span>→</span>
-            </a>
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="소식 분류">
+            <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">전체</button>
+            <button type="button" class="filter-btn" data-category="notice" aria-pressed="false">공지</button>
+            <button type="button" class="filter-btn" data-category="activity" aria-pressed="false">활동</button>
+            <button type="button" class="filter-btn" data-category="recruit" aria-pressed="false">모집</button>
           </div>
         </div>
 
-        <div class="home-mascot">
-          <img
-            src="images/home-peek.webp"
-            width="1536"
-            height="1024"
-            fetchpriority="high"
-            alt="페이지 아래에서 살짝 올라오는 VODA 캐릭터"
-          >
-          <button type="button" id="secret-quiz-trigger" aria-label="VODA 캐릭터" title="톡, 톡…" tabindex="0"></button>
-        </div>
-
-      </div>
-    </section>
-
-    <section class="home-notices" id="home-notices">
-      <div class="wrap home-notice-grid">
-
-        <div class="home-notice-heading">
-          <span>NOTICE</span>
-          <h2>공지사항</h2>
-          <p>
-            VODA의 새로운 소식과<br>
-            다양한 활동들을 확인해보세요.
-          </p>
-        </div>
-
-        <div class="home-notice-content">
-          <div class="home-notice-top">
-
-            <div class="tabs" role="group" aria-label="공지 분류">
-              <button
-                type="button"
-                class="tab active"
-                data-category="all"
-                aria-selected="true"
-              >전체</button>
-
-              <button
-                type="button"
-                class="tab"
-                data-category="notice"
-                aria-selected="false"
-              >공지</button>
-
-              <button
-                type="button"
-                class="tab"
-                data-category="activity"
-                aria-selected="false"
-              >활동</button>
-
-              <button
-                type="button"
-                class="tab"
-                data-category="recruit"
-                aria-selected="false"
-              >모집</button>
-            </div>
-
-            <a class="home-more" href="board">더보기 →</a>
-          </div>
-
-          <ul id="home-posts" class="post-list"></ul>
-        </div>
-
-      </div>
-    </section>
+        <div id="home-posts"></div>
+      </section>
+    </div>
   </main>
 
-  <footer id="site-footer" class="site-footer"></footer>
+  <footer id="site-footer"></footer>
 </body>
 </html>
